@@ -1,0 +1,2232 @@
+{
+ "about": "Sets in training order. Two are trained in turn, and the next one opens when one of them is passed or set aside. status is published (tested with Brazilian learners), predicted (a guess from Portuguese, to be confirmed by your own results) or rule (part of standard Korean). Exits are starting points.",
+ "merged_contrasts": [
+  [
+   "ㅐ",
+   "ㅔ"
+  ],
+  [
+   "ㅒ",
+   "ㅖ"
+  ],
+  [
+   "ㅙ",
+   "ㅚ"
+  ],
+  [
+   "ㅚ",
+   "ㅞ"
+  ],
+  [
+   "ㅙ",
+   "ㅞ"
+  ]
+ ],
+ "merged_note": "Most Seoul speakers say these the same. Learn them as spelling and never quiz them by ear.",
+ "calibration": [
+  [
+   "달",
+   "딸"
+  ],
+  [
+   "불",
+   "풀"
+  ],
+  [
+   "방",
+   "빵"
+  ],
+  [
+   "굴",
+   "꿀"
+  ],
+  [
+   "살",
+   "쌀"
+  ],
+  [
+   "비",
+   "피"
+  ],
+  [
+   "공",
+   "콩"
+  ],
+  [
+   "목",
+   "모기"
+  ]
+ ],
+ "sets": [
+  {
+   "id": "final-no-vowel",
+   "title": "A final ㄱ is one syllable",
+   "kind": "contrast",
+   "status": "predicted",
+   "exit": 0.9,
+   "choices": [
+    "one",
+    "two"
+   ],
+   "ask": "Which word did you hear?",
+   "explain": [
+    "In 목 the back of the tongue rises, shuts off the air and stays there. No air comes out and no vowel follows.",
+    "Portuguese adds a small “i” after final consonants, as in “piquenique” for “picnic”. In Korean that makes a different word: 목 is a neck, 모기 is a mosquito.",
+    "Say 목, close, and hold for a second before you let go."
+   ],
+   "say": [
+    "목",
+    "국",
+    "밥",
+    "집",
+    "옷",
+    "책",
+    "꽃",
+    "앞"
+   ],
+   "items": [
+    {
+     "one": "백",
+     "two": "배기"
+    },
+    {
+     "one": "속",
+     "two": "소기"
+    },
+    {
+     "one": "육",
+     "two": "유기",
+     "_": "test"
+    },
+    {
+     "one": "십",
+     "two": "시비"
+    },
+    {
+     "one": "족",
+     "two": "조기"
+    },
+    {
+     "one": "타작",
+     "two": "타자기",
+     "_": "test"
+    },
+    {
+     "one": "장복",
+     "two": "장보기"
+    },
+    {
+     "one": "부스럭",
+     "two": "부스러기"
+    }
+   ]
+  },
+  {
+   "id": "vowel-o-u",
+   "title": "ㅗ and ㅜ",
+   "kind": "contrast",
+   "status": "predicted",
+   "exit": 0.85,
+   "choices": [
+    "ㅗ",
+    "ㅜ"
+   ],
+   "ask": "Which word did you hear?",
+   "explain": [
+    "ㅗ is close to “ô” in “avô”. ㅜ is close to “u” in “tatu”. Round the lips for both.",
+    "Young Seoul speakers, women above all, say ㅗ so close to ㅜ that you may hear “u”. That is their accent, not your ears. The lower voices come first because the difference is clearer there.",
+    "Your “ô” can land between the two, so exaggerate ㅜ: lips tighter, tongue further back."
+   ],
+   "say": [
+    "소",
+    "우리",
+    "오리",
+    "눈",
+    "둘",
+    "돈",
+    "소리",
+    "두부"
+   ],
+   "first_voices": "low",
+   "items": [
+    {
+     "ㅗ": "도",
+     "ㅜ": "두"
+    },
+    {
+     "ㅗ": "소",
+     "ㅜ": "수"
+    },
+    {
+     "ㅗ": "오",
+     "ㅜ": "우",
+     "_": "test"
+    },
+    {
+     "ㅗ": "졸다",
+     "ㅜ": "줄다"
+    },
+    {
+     "ㅗ": "돌",
+     "ㅜ": "둘"
+    },
+    {
+     "ㅗ": "동",
+     "ㅜ": "둥",
+     "_": "test"
+    },
+    {
+     "ㅗ": "모",
+     "ㅜ": "무"
+    },
+    {
+     "ㅗ": "조",
+     "ㅜ": "주"
+    },
+    {
+     "ㅗ": "곱다",
+     "ㅜ": "굽다",
+     "_": "test"
+    },
+    {
+     "ㅗ": "기본",
+     "ㅜ": "기분"
+    },
+    {
+     "ㅗ": "기온",
+     "ㅜ": "기운"
+    },
+    {
+     "ㅗ": "모기",
+     "ㅜ": "무기",
+     "_": "test"
+    },
+    {
+     "ㅗ": "소리",
+     "ㅜ": "수리"
+    },
+    {
+     "ㅗ": "조사",
+     "ㅜ": "주사"
+    },
+    {
+     "ㅗ": "솔",
+     "ㅜ": "술",
+     "_": "test"
+    },
+    {
+     "ㅗ": "초",
+     "ㅜ": "추"
+    },
+    {
+     "ㅗ": "공",
+     "ㅜ": "궁"
+    },
+    {
+     "ㅗ": "고기",
+     "ㅜ": "구기",
+     "_": "test"
+    },
+    {
+     "ㅗ": "복",
+     "ㅜ": "북"
+    },
+    {
+     "ㅗ": "총",
+     "ㅜ": "충"
+    }
+   ]
+  },
+  {
+   "id": "rule-liaison",
+   "title": "A final consonant moves to an empty ㅇ",
+   "kind": "rule",
+   "status": "rule",
+   "exit": 0.9,
+   "ask": "How is it said?",
+   "explain": [
+    "When the next syllable starts with ㅇ, the final consonant moves over: 음악 is said [으막]. Portuguese links words the same way in “os amigos”.",
+    "A final ㅇ stays where it is: 종이 is said [종이].",
+    "This rule alone explains most of the distance between spelling and sound."
+   ],
+   "say": [
+    "음악",
+    "한국어",
+    "월요일",
+    "발음",
+    "직원"
+   ],
+   "items": [
+    {
+     "word": "음악",
+     "said": "으막",
+     "others": [
+      "음악",
+      "으악"
+     ]
+    },
+    {
+     "word": "한국어",
+     "said": "한구거",
+     "others": [
+      "한국어",
+      "한구어"
+     ]
+    },
+    {
+     "word": "월요일",
+     "said": "워료일",
+     "others": [
+      "월요일",
+      "월뇨일"
+     ]
+    },
+    {
+     "word": "일요일",
+     "said": "이료일",
+     "others": [
+      "일요일",
+      "일뇨일"
+     ],
+     "_": "test"
+    },
+    {
+     "word": "목요일",
+     "said": "모교일",
+     "others": [
+      "목요일",
+      "몽뇨일"
+     ]
+    },
+    {
+     "word": "금요일",
+     "said": "그묘일",
+     "others": [
+      "금요일",
+      "금뇨일"
+     ]
+    },
+    {
+     "word": "발음",
+     "said": "바름",
+     "others": [
+      "발음",
+      "발늠"
+     ]
+    },
+    {
+     "word": "단어",
+     "said": "다너",
+     "others": [
+      "단어",
+      "다어"
+     ],
+     "_": "test"
+    },
+    {
+     "word": "직원",
+     "said": "지권",
+     "others": [
+      "직원",
+      "지꿘"
+     ]
+    },
+    {
+     "word": "언어",
+     "said": "어너",
+     "others": [
+      "언어",
+      "어어"
+     ]
+    },
+    {
+     "word": "할아버지",
+     "said": "하라버지",
+     "others": [
+      "할아버지",
+      "하아버지"
+     ],
+     "_": "test"
+    },
+    {
+     "word": "웃음",
+     "said": "우슴",
+     "others": [
+      "웃음",
+      "우듬"
+     ]
+    },
+    {
+     "word": "얼음",
+     "said": "어름",
+     "others": [
+      "얼음",
+      "얼름"
+     ]
+    },
+    {
+     "word": "외국인",
+     "said": "외구긴",
+     "others": [
+      "외국인",
+      "외구인"
+     ],
+     "_": "test"
+    },
+    {
+     "word": "종이",
+     "said": "종이",
+     "others": [
+      "조이",
+      "존이"
+     ]
+    },
+    {
+     "word": "병원",
+     "said": "병원",
+     "others": [
+      "벼원",
+      "변원"
+     ],
+     "_": "test"
+    }
+   ]
+  },
+  {
+   "id": "vowel-eu-u",
+   "title": "ㅡ and ㅜ",
+   "kind": "contrast",
+   "status": "predicted",
+   "exit": 0.85,
+   "choices": [
+    "ㅡ",
+    "ㅜ"
+   ],
+   "ask": "Which word did you hear?",
+   "explain": [
+    "ㅡ has no Portuguese partner. Say “u”, keep the tongue where it is, then spread the lips as if smiling. The sound that is left is ㅡ.",
+    "Rounded lips always give ㅜ. Check in a mirror."
+   ],
+   "say": [
+    "그",
+    "글",
+    "은행",
+    "음악",
+    "쓰다",
+    "그릇",
+    "크다",
+    "이름"
+   ],
+   "items": [
+    {
+     "ㅡ": "글",
+     "ㅜ": "굴"
+    },
+    {
+     "ㅡ": "들",
+     "ㅜ": "둘"
+    },
+    {
+     "ㅡ": "근",
+     "ㅜ": "군",
+     "_": "test"
+    },
+    {
+     "ㅡ": "끌",
+     "ㅜ": "꿀"
+    },
+    {
+     "ㅡ": "극화",
+     "ㅜ": "국화"
+    },
+    {
+     "ㅡ": "양극",
+     "ㅜ": "양국",
+     "_": "test"
+    },
+    {
+     "ㅡ": "쓱",
+     "ㅜ": "쑥"
+    },
+    {
+     "ㅡ": "그간",
+     "ㅜ": "구간"
+    },
+    {
+     "ㅡ": "남극",
+     "ㅜ": "남국",
+     "_": "test"
+    },
+    {
+     "ㅡ": "만근",
+     "ㅜ": "만군"
+    },
+    {
+     "ㅡ": "으레",
+     "ㅜ": "우레"
+    },
+    {
+     "ㅡ": "원근",
+     "ㅜ": "원군",
+     "_": "test"
+    },
+    {
+     "ㅡ": "증대",
+     "ㅜ": "중대"
+    },
+    {
+     "ㅡ": "철근",
+     "ㅜ": "철군"
+    }
+   ]
+  },
+  {
+   "id": "final-nasal",
+   "title": "Final ㄴ, ㅁ and ㅇ",
+   "kind": "contrast",
+   "status": "published",
+   "exit": 0.8,
+   "choices": [
+    "ㄴ",
+    "ㅁ",
+    "ㅇ"
+   ],
+   "ask": "Which word did you hear?",
+   "explain": [
+    "In Portuguese “bom”, “som” and “fim” the consonant melts into a nasal vowel. In Korean each one is a real closure at a different place.",
+    "ㄴ: tongue tip behind the teeth. ㅁ: lips shut. ㅇ: mouth open, back of the tongue up, as in English “sing”.",
+    "Brazilian learners were tested on exactly this: 80% of beginners and 39% of advanced learners still made mistakes. It is worth the time."
+   ],
+   "say": [
+    "산",
+    "밤",
+    "방",
+    "사람",
+    "시간",
+    "선생님",
+    "감사",
+    "운동"
+   ],
+   "items": [
+    {
+     "ㄴ": "반",
+     "ㅁ": "밤",
+     "ㅇ": "방"
+    },
+    {
+     "ㄴ": "잔",
+     "ㅁ": "잠",
+     "ㅇ": "장"
+    },
+    {
+     "ㄴ": "선",
+     "ㅁ": "섬",
+     "ㅇ": "성",
+     "_": "test"
+    },
+    {
+     "ㄴ": "만",
+     "ㅁ": "맘",
+     "ㅇ": "망"
+    },
+    {
+     "ㄴ": "본",
+     "ㅁ": "봄",
+     "ㅇ": "봉"
+    },
+    {
+     "ㄴ": "찬",
+     "ㅁ": "참",
+     "ㅇ": "창",
+     "_": "test"
+    },
+    {
+     "ㄴ": "간",
+     "ㅁ": "감"
+    },
+    {
+     "ㄴ": "딴",
+     "ㅁ": "땀"
+    },
+    {
+     "ㅁ": "곰",
+     "ㅇ": "공",
+     "_": "test"
+    },
+    {
+     "ㄴ": "면",
+     "ㅇ": "명"
+    },
+    {
+     "ㄴ": "안",
+     "ㅁ": "암"
+    },
+    {
+     "ㄴ": "가전",
+     "ㅇ": "가정",
+     "_": "test"
+    },
+    {
+     "ㄴ": "불편",
+     "ㅇ": "불평"
+    },
+    {
+     "ㄴ": "사전",
+     "ㅇ": "사정"
+    },
+    {
+     "ㄴ": "안전",
+     "ㅇ": "안정",
+     "_": "test"
+    },
+    {
+     "ㄴ": "전",
+     "ㅇ": "정"
+    },
+    {
+     "ㄴ": "천",
+     "ㅁ": "첨"
+    },
+    {
+     "ㄴ": "은",
+     "ㅁ": "음",
+     "_": "test"
+    },
+    {
+     "ㄴ": "단",
+     "ㅇ": "당"
+    },
+    {
+     "ㄴ": "감전",
+     "ㅇ": "감정"
+    },
+    {
+     "ㄴ": "손",
+     "ㅁ": "솜",
+     "_": "test"
+    },
+    {
+     "ㄴ": "인산",
+     "ㅇ": "인상"
+    },
+    {
+     "ㅁ": "탐",
+     "ㅇ": "탕"
+    },
+    {
+     "ㅁ": "함",
+     "ㅇ": "항",
+     "_": "test"
+    }
+   ]
+  },
+  {
+   "id": "rule-nasal",
+   "title": "Stops turn nasal before ㄴ and ㅁ",
+   "kind": "rule",
+   "status": "published",
+   "exit": 0.9,
+   "ask": "How is it said?",
+   "explain": [
+    "Before ㄴ or ㅁ, a final ㄱ, ㄷ or ㅂ becomes ㅇ, ㄴ or ㅁ: 국물 is said [궁물]. It is why 합니다 sounds like [함니다].",
+    "Go by the sound, not the letter. At the end of a syllable ㅅ, ㅈ, ㅊ and ㅌ count as ㄷ, and ㅍ counts as ㅂ: 거짓말 is said [거진말], 앞문 is said [암문].",
+    "Listeners understand you worse when this is missing, and Brazilian learners missed it most often. Learn it early."
+   ],
+   "say": [
+    "국물",
+    "작년",
+    "십만",
+    "식물",
+    "거짓말"
+   ],
+   "items": [
+    {
+     "word": "국물",
+     "said": "궁물",
+     "others": [
+      "국물",
+      "군물"
+     ]
+    },
+    {
+     "word": "작년",
+     "said": "장년",
+     "others": [
+      "작년",
+      "자견"
+     ]
+    },
+    {
+     "word": "십만",
+     "said": "심만",
+     "others": [
+      "십만",
+      "신만"
+     ]
+    },
+    {
+     "word": "박물관",
+     "said": "방물관",
+     "others": [
+      "박물관",
+      "반물관"
+     ],
+     "_": "test"
+    },
+    {
+     "word": "입맛",
+     "said": "임맏",
+     "others": [
+      "입맏",
+      "인맏"
+     ]
+    },
+    {
+     "word": "학년",
+     "said": "항년",
+     "others": [
+      "학년",
+      "한년"
+     ],
+     "_": "test"
+    },
+    {
+     "word": "막내",
+     "said": "망내",
+     "others": [
+      "막내",
+      "만내"
+     ]
+    },
+    {
+     "word": "식물",
+     "said": "싱물",
+     "others": [
+      "식물",
+      "신물"
+     ]
+    },
+    {
+     "word": "업무",
+     "said": "엄무",
+     "others": [
+      "업무",
+      "언무"
+     ],
+     "_": "test"
+    },
+    {
+     "word": "거짓말",
+     "said": "거진말",
+     "others": [
+      "거짇말",
+      "거짐말"
+     ]
+    },
+    {
+     "word": "낱말",
+     "said": "난말",
+     "others": [
+      "낟말",
+      "남말"
+     ],
+     "_": "test"
+    },
+    {
+     "word": "앞문",
+     "said": "암문",
+     "others": [
+      "압문",
+      "안문"
+     ]
+    },
+    {
+     "word": "안내",
+     "said": "안내",
+     "others": [
+      "알래",
+      "앙내"
+     ]
+    },
+    {
+     "word": "전문",
+     "said": "전문",
+     "others": [
+      "점문",
+      "절문"
+     ],
+     "_": "test"
+    }
+   ]
+  },
+  {
+   "id": "final-l",
+   "title": "Final ㄹ",
+   "kind": "contrast",
+   "status": "predicted",
+   "exit": 0.85,
+   "choices": [
+    "ㄹ",
+    "ㄴ",
+    "none"
+   ],
+   "ask": "Which word did you hear?",
+   "explain": [
+    "Brazilian “Brasil” ends in “u”. Korean 말 ends with the tongue tip touching behind the teeth, and it stays there.",
+    "It is lighter than an English “l” in “full”. The back of the tongue does not rise.",
+    "Test yourself: at the end of 물 your tongue tip must be touching something."
+   ],
+   "say": [
+    "물",
+    "말",
+    "길",
+    "불",
+    "일",
+    "서울",
+    "얼굴",
+    "오늘"
+   ],
+   "items": [
+    {
+     "ㄹ": "돌",
+     "ㄴ": "돈",
+     "none": "도"
+    },
+    {
+     "ㄹ": "불",
+     "ㄴ": "분",
+     "none": "부"
+    },
+    {
+     "ㄹ": "솔",
+     "ㄴ": "손",
+     "none": "소",
+     "_": "test"
+    },
+    {
+     "ㄹ": "일",
+     "ㄴ": "인",
+     "none": "이"
+    },
+    {
+     "ㄹ": "별",
+     "ㄴ": "변",
+     "none": "벼"
+    },
+    {
+     "ㄹ": "널",
+     "none": "너",
+     "_": "test"
+    },
+    {
+     "ㄹ": "물",
+     "ㄴ": "문"
+    },
+    {
+     "ㄹ": "살",
+     "ㄴ": "산"
+    },
+    {
+     "ㄴ": "전",
+     "none": "저",
+     "_": "test"
+    },
+    {
+     "ㄹ": "둘",
+     "none": "두"
+    },
+    {
+     "ㄹ": "발",
+     "ㄴ": "반"
+    },
+    {
+     "ㄹ": "매달",
+     "none": "매다",
+     "_": "test"
+    },
+    {
+     "ㄴ": "부분",
+     "none": "부부"
+    },
+    {
+     "ㄹ": "주일",
+     "ㄴ": "주인"
+    },
+    {
+     "ㄹ": "술",
+     "none": "수",
+     "_": "test"
+    },
+    {
+     "ㄴ": "안",
+     "none": "아"
+    },
+    {
+     "ㄹ": "잘",
+     "ㄴ": "잔"
+    },
+    {
+     "ㄴ": "단",
+     "none": "다",
+     "_": "test"
+    },
+    {
+     "ㄹ": "칠",
+     "none": "치"
+    },
+    {
+     "ㄴ": "쉰",
+     "none": "쉬"
+    },
+    {
+     "ㄹ": "개월",
+     "ㄴ": "개원",
+     "_": "test"
+    },
+    {
+     "ㄴ": "기분",
+     "none": "기부"
+    },
+    {
+     "ㄹ": "나물",
+     "none": "나무"
+    },
+    {
+     "ㄴ": "만",
+     "none": "마",
+     "_": "test"
+    }
+   ]
+  },
+  {
+   "id": "final-stop",
+   "title": "Final ㄱ, ㄷ and ㅂ",
+   "kind": "contrast",
+   "status": "predicted",
+   "exit": 0.75,
+   "choices": [
+    "ㄱ",
+    "ㄷ",
+    "ㅂ"
+   ],
+   "ask": "Which word did you hear?",
+   "explain": [
+    "None of the three is released, so you hear only how the vowel is cut off. ㅂ: lips shut. ㄷ: tongue tip behind the teeth. ㄱ: back of the tongue up.",
+    "ㅅ, ㅆ, ㅈ, ㅊ, ㅌ and ㅎ also end as [ㄷ]. That is why 옷, 꽃 and 밭 share one ending.",
+    "This is hard to hear in single words even for good listeners. Watching a speaker's mouth helps in real life."
+   ],
+   "say": [
+    "밥",
+    "밭",
+    "박",
+    "옷",
+    "집",
+    "꽃",
+    "부엌",
+    "지갑"
+   ],
+   "items": [
+    {
+     "ㄱ": "목",
+     "ㄷ": "못"
+    },
+    {
+     "ㄱ": "지각",
+     "ㅂ": "지갑"
+    },
+    {
+     "ㄷ": "것",
+     "ㅂ": "겁"
+    },
+    {
+     "ㄱ": "기억",
+     "ㅂ": "기업"
+    },
+    {
+     "ㄱ": "악",
+     "ㄷ": "앗"
+    },
+    {
+     "ㄷ": "곧",
+     "ㅂ": "곱",
+     "_": "test"
+    },
+    {
+     "ㄱ": "푹",
+     "ㄷ": "풋"
+    },
+    {
+     "ㄱ": "벽",
+     "ㄷ": "볏"
+    },
+    {
+     "ㄱ": "식",
+     "ㅂ": "십",
+     "_": "test"
+    },
+    {
+     "ㄱ": "옥",
+     "ㄷ": "옷"
+    },
+    {
+     "ㄱ": "면적",
+     "ㅂ": "면접"
+    },
+    {
+     "ㄱ": "목적",
+     "ㄷ": "목젖",
+     "_": "test"
+    },
+    {
+     "ㄱ": "육식",
+     "ㅂ": "육십"
+    },
+    {
+     "ㄱ": "녹",
+     "ㄷ": "놋"
+    },
+    {
+     "ㄱ": "북",
+     "ㄷ": "붓",
+     "_": "test"
+    },
+    {
+     "ㄱ": "낙",
+     "ㅂ": "납"
+    }
+   ]
+  },
+  {
+   "id": "rule-tense",
+   "title": "Plain sounds turn tense after a stop",
+   "kind": "rule",
+   "status": "rule",
+   "exit": 0.9,
+   "ask": "How is it said?",
+   "explain": [
+    "After a final ㄱ, ㄷ or ㅂ, the next ㄱ, ㄷ, ㅂ, ㅅ or ㅈ becomes tense: 학교 is said [학꾜].",
+    "After other finals the spelling usually holds: 친구 is said [친구].",
+    "You will do this almost by itself once the final consonant is really closed."
+   ],
+   "say": [
+    "학교",
+    "식당",
+    "숙제",
+    "입구",
+    "맥주"
+   ],
+   "items": [
+    {
+     "word": "학교",
+     "said": "학꾜",
+     "others": [
+      "학교",
+      "하꾜"
+     ]
+    },
+    {
+     "word": "식당",
+     "said": "식땅",
+     "others": [
+      "식당",
+      "싱당"
+     ]
+    },
+    {
+     "word": "책상",
+     "said": "책쌍",
+     "others": [
+      "책상",
+      "챙상"
+     ],
+     "_": "test"
+    },
+    {
+     "word": "숙제",
+     "said": "숙쩨",
+     "others": [
+      "숙제",
+      "숭제"
+     ]
+    },
+    {
+     "word": "습관",
+     "said": "습꽌",
+     "others": [
+      "습관",
+      "슴관"
+     ]
+    },
+    {
+     "word": "약속",
+     "said": "약쏙",
+     "others": [
+      "약속",
+      "양속"
+     ],
+     "_": "test"
+    },
+    {
+     "word": "옷장",
+     "said": "옫짱",
+     "others": [
+      "옫장",
+      "온장"
+     ]
+    },
+    {
+     "word": "입구",
+     "said": "입꾸",
+     "others": [
+      "입구",
+      "임구"
+     ]
+    },
+    {
+     "word": "잡지",
+     "said": "잡찌",
+     "others": [
+      "잡지",
+      "잠지"
+     ],
+     "_": "test"
+    },
+    {
+     "word": "국수",
+     "said": "국쑤",
+     "others": [
+      "국수",
+      "궁수"
+     ]
+    },
+    {
+     "word": "낮잠",
+     "said": "낟짬",
+     "others": [
+      "낟잠",
+      "난잠"
+     ],
+     "_": "test"
+    },
+    {
+     "word": "맥주",
+     "said": "맥쭈",
+     "others": [
+      "맥주",
+      "맹주"
+     ]
+    },
+    {
+     "word": "친구",
+     "said": "친구",
+     "others": [
+      "친꾸",
+      "칭꾸"
+     ]
+    },
+    {
+     "word": "공부",
+     "said": "공부",
+     "others": [
+      "공뿌",
+      "곰뿌"
+     ],
+     "_": "test"
+    }
+   ]
+  },
+  {
+   "id": "vowel-eo-o",
+   "title": "ㅓ and ㅗ",
+   "kind": "contrast",
+   "status": "predicted",
+   "exit": 0.9,
+   "choices": [
+    "ㅓ",
+    "ㅗ"
+   ],
+   "ask": "Which word did you hear?",
+   "explain": [
+    "You already own this one: ㅓ is close to “ó” in “avó”, ㅗ is close to “ô” in “avô”. Lips stay loose for ㅓ and round for ㅗ.",
+    "This is probably a quick check, not a training set."
+   ],
+   "say": [
+    "어머니",
+    "오빠",
+    "서울",
+    "언니",
+    "거기",
+    "고기",
+    "너",
+    "노래"
+   ],
+   "items": [
+    {
+     "ㅓ": "더",
+     "ㅗ": "도"
+    },
+    {
+     "ㅓ": "멋",
+     "ㅗ": "못"
+    },
+    {
+     "ㅓ": "덥다",
+     "ㅗ": "돕다",
+     "_": "test"
+    },
+    {
+     "ㅓ": "접다",
+     "ㅗ": "좁다"
+    },
+    {
+     "ㅓ": "벌",
+     "ㅗ": "볼"
+    },
+    {
+     "ㅓ": "서",
+     "ㅗ": "소",
+     "_": "test"
+    },
+    {
+     "ㅓ": "선",
+     "ㅗ": "손"
+    },
+    {
+     "ㅓ": "거장",
+     "ㅗ": "고장"
+    },
+    {
+     "ㅓ": "덜다",
+     "ㅗ": "돌다",
+     "_": "test"
+    },
+    {
+     "ㅓ": "멀다",
+     "ㅗ": "몰다"
+    },
+    {
+     "ㅓ": "덜",
+     "ㅗ": "돌"
+    },
+    {
+     "ㅓ": "천",
+     "ㅗ": "촌",
+     "_": "test"
+    },
+    {
+     "ㅓ": "너",
+     "ㅗ": "노"
+    },
+    {
+     "ㅓ": "서리",
+     "ㅗ": "소리"
+    },
+    {
+     "ㅓ": "거리",
+     "ㅗ": "고리",
+     "_": "test"
+    },
+    {
+     "ㅓ": "섬",
+     "ㅗ": "솜"
+    },
+    {
+     "ㅓ": "설",
+     "ㅗ": "솔"
+    },
+    {
+     "ㅓ": "번",
+     "ㅗ": "본",
+     "_": "test"
+    }
+   ]
+  },
+  {
+   "id": "stops-lips",
+   "title": "ㅂ, ㅃ and ㅍ at the start",
+   "kind": "contrast",
+   "status": "predicted",
+   "exit": 0.7,
+   "choices": [
+    "ㅂ",
+    "ㅃ",
+    "ㅍ"
+   ],
+   "ask": "Which word did you hear?",
+   "explain": [
+    "At the start of a phrase, listen to the pitch as well as the air. ㅂ starts LOW and breathy. ㅍ starts HIGH with a puff. ㅃ starts HIGH with no puff and a tight voice.",
+    "Your Portuguese “p” is a good start for ㅃ. Your “b” is not ㅂ at the start of a phrase.",
+    "Between vowels ㅂ is voiced, like your “b”: 바보. That position is the easy one for you."
+   ],
+   "say": [
+    "비",
+    "피",
+    "빵",
+    "방",
+    "풀",
+    "불",
+    "바람",
+    "빨리"
+   ],
+   "items": [
+    {
+     "ㅂ": "배다",
+     "ㅃ": "빼다",
+     "ㅍ": "패다"
+    },
+    {
+     "ㅂ": "비",
+     "ㅍ": "피"
+    },
+    {
+     "ㅂ": "바르다",
+     "ㅃ": "빠르다",
+     "_": "test"
+    },
+    {
+     "ㅂ": "비다",
+     "ㅃ": "삐다"
+    },
+    {
+     "ㅂ": "병",
+     "ㅍ": "평"
+    },
+    {
+     "ㅂ": "번",
+     "ㅃ": "뻔",
+     "_": "test"
+    },
+    {
+     "ㅂ": "불",
+     "ㅃ": "뿔"
+    },
+    {
+     "ㅂ": "반",
+     "ㅍ": "판"
+    },
+    {
+     "ㅂ": "배",
+     "ㅍ": "패",
+     "_": "test"
+    },
+    {
+     "ㅂ": "부리",
+     "ㅃ": "뿌리"
+    },
+    {
+     "ㅂ": "비하다",
+     "ㅍ": "피하다"
+    },
+    {
+     "ㅂ": "발갛다",
+     "ㅃ": "빨갛다",
+     "_": "test"
+    },
+    {
+     "ㅂ": "변",
+     "ㅍ": "편"
+    },
+    {
+     "ㅂ": "봉",
+     "ㅃ": "뽕"
+    },
+    {
+     "ㅃ": "빼기",
+     "ㅍ": "패기",
+     "_": "test"
+    },
+    {
+     "ㅂ": "벋다",
+     "ㅃ": "뻗다"
+    },
+    {
+     "ㅂ": "보고",
+     "ㅍ": "포고"
+    },
+    {
+     "ㅂ": "보석",
+     "ㅍ": "포석",
+     "_": "test"
+    },
+    {
+     "ㅂ": "보수",
+     "ㅍ": "포수"
+    },
+    {
+     "ㅂ": "불빛",
+     "ㅍ": "풀빛"
+    },
+    {
+     "ㅂ": "비난",
+     "ㅍ": "피난",
+     "_": "test"
+    },
+    {
+     "ㅂ": "비서",
+     "ㅍ": "피서"
+    },
+    {
+     "ㅂ": "보얗다",
+     "ㅃ": "뽀얗다"
+    },
+    {
+     "ㅂ": "부옇다",
+     "ㅃ": "뿌옇다",
+     "_": "test"
+    },
+    {
+     "ㅂ": "배전",
+     "ㅍ": "패전"
+    },
+    {
+     "ㅂ": "병자",
+     "ㅍ": "평자"
+    },
+    {
+     "ㅂ": "보화",
+     "ㅍ": "포화",
+     "_": "test"
+    },
+    {
+     "ㅂ": "불기",
+     "ㅍ": "풀기"
+    },
+    {
+     "ㅂ": "비쭉",
+     "ㅃ": "삐쭉"
+    },
+    {
+     "ㅂ": "바르르",
+     "ㅍ": "파르르",
+     "_": "test"
+    }
+   ]
+  },
+  {
+   "id": "rule-h",
+   "title": "ㅎ joins its neighbour",
+   "kind": "rule",
+   "status": "rule",
+   "exit": 0.9,
+   "ask": "How is it said?",
+   "explain": [
+    "ㅎ next to ㄱ, ㄷ, ㅂ or ㅈ melts into ㅋ, ㅌ, ㅍ or ㅊ: 축하 is said [추카], 좋다 is said [조타].",
+    "Korean ㅎ is the breath in English “house”, or your “rr” in “carro” if you say it softly. It is never a rolled “r”."
+   ],
+   "say": [
+    "축하",
+    "백화점",
+    "급하다",
+    "좋다",
+    "싫다"
+   ],
+   "items": [
+    {
+     "word": "축하",
+     "said": "추카",
+     "others": [
+      "축하",
+      "추가"
+     ]
+    },
+    {
+     "word": "백화점",
+     "said": "배콰점",
+     "others": [
+      "백화점",
+      "배과점"
+     ]
+    },
+    {
+     "word": "입학",
+     "said": "이팍",
+     "others": [
+      "입학",
+      "이박"
+     ],
+     "_": "test"
+    },
+    {
+     "word": "급하다",
+     "said": "그파다",
+     "others": [
+      "급하다",
+      "그바다"
+     ]
+    },
+    {
+     "word": "좋다",
+     "said": "조타",
+     "others": [
+      "졷다",
+      "조다"
+     ]
+    },
+    {
+     "word": "많다",
+     "said": "만타",
+     "others": [
+      "만다",
+      "만따"
+     ],
+     "_": "test"
+    },
+    {
+     "word": "싫다",
+     "said": "실타",
+     "others": [
+      "실다",
+      "실따"
+     ]
+    },
+    {
+     "word": "넣다",
+     "said": "너타",
+     "others": [
+      "넏다",
+      "너다"
+     ]
+    },
+    {
+     "word": "착하다",
+     "said": "차카다",
+     "others": [
+      "착하다",
+      "차가다"
+     ],
+     "_": "test"
+    },
+    {
+     "word": "못하다",
+     "said": "모타다",
+     "others": [
+      "몯하다",
+      "모사다"
+     ]
+    },
+    {
+     "word": "놓다",
+     "said": "노타",
+     "others": [
+      "놓다",
+      "노다"
+     ],
+     "_": "test"
+    },
+    {
+     "word": "그렇다",
+     "said": "그러타",
+     "others": [
+      "그렇다",
+      "그러다"
+     ],
+     "_": "test"
+    }
+   ]
+  },
+  {
+   "id": "stops-back",
+   "title": "ㄱ, ㄲ and ㅋ at the start",
+   "kind": "contrast",
+   "status": "predicted",
+   "exit": 0.7,
+   "choices": [
+    "ㄱ",
+    "ㄲ",
+    "ㅋ"
+   ],
+   "ask": "Which word did you hear?",
+   "explain": [
+    "Same rule as the lips set: ㄱ is LOW and breathy, ㅋ is HIGH with a puff, ㄲ is HIGH, tight and dry.",
+    "Your “c” in “casa” is close to ㄲ, but in some regions of Brazil it already carries some air. Hold a hand in front of your mouth: for ㄲ you should feel nothing."
+   ],
+   "say": [
+    "개",
+    "공",
+    "콩",
+    "키",
+    "꿀",
+    "꽃",
+    "코",
+    "가방"
+   ],
+   "items": [
+    {
+     "ㄲ": "끄다",
+     "ㅋ": "크다"
+    },
+    {
+     "ㄱ": "개",
+     "ㄲ": "깨"
+    },
+    {
+     "ㄲ": "꼭",
+     "ㅋ": "콕",
+     "_": "test"
+    },
+    {
+     "ㄱ": "궁",
+     "ㅋ": "쿵"
+    },
+    {
+     "ㄲ": "깨다",
+     "ㅋ": "캐다"
+    },
+    {
+     "ㄱ": "굴",
+     "ㄲ": "꿀"
+    },
+    {
+     "ㄱ": "글",
+     "ㄲ": "끌",
+     "_": "test"
+    },
+    {
+     "ㄱ": "기",
+     "ㄲ": "끼"
+    },
+    {
+     "ㄲ": "깐",
+     "ㅋ": "칸"
+    },
+    {
+     "ㄱ": "광",
+     "ㄲ": "꽝",
+     "ㅋ": "쾅",
+     "_": "test"
+    },
+    {
+     "ㄱ": "근",
+     "ㄲ": "끈"
+    },
+    {
+     "ㄱ": "고리",
+     "ㄲ": "꼬리"
+    },
+    {
+     "ㄱ": "고막",
+     "ㄲ": "꼬막",
+     "_": "test"
+    },
+    {
+     "ㄱ": "공지",
+     "ㄲ": "꽁지"
+    },
+    {
+     "ㄱ": "갱",
+     "ㄲ": "깽"
+    }
+   ]
+  },
+  {
+   "id": "stops-tongue",
+   "title": "ㄷ, ㄸ and ㅌ at the start",
+   "kind": "contrast",
+   "status": "predicted",
+   "exit": 0.7,
+   "choices": [
+    "ㄷ",
+    "ㄸ",
+    "ㅌ"
+   ],
+   "ask": "Which word did you hear?",
+   "explain": [
+    "ㄷ is LOW and breathy, ㅌ is HIGH with a puff, ㄸ is HIGH, tight and dry. Your “t” in “tatu” is a good start for ㄸ.",
+    "Before ㅣ keep the tongue on the teeth. In much of Brazil “ti” and “di” become “tchi” and “dji”, and in Korean 티 and 치 are different."
+   ],
+   "say": [
+    "달",
+    "딸",
+    "탈",
+    "떡",
+    "토요일",
+    "땀",
+    "다리",
+    "토끼"
+   ],
+   "items": [
+    {
+     "ㄷ": "당",
+     "ㄸ": "땅",
+     "ㅌ": "탕"
+    },
+    {
+     "ㄷ": "데",
+     "ㄸ": "떼",
+     "ㅌ": "테"
+    },
+    {
+     "ㄷ": "들다",
+     "ㅌ": "틀다",
+     "_": "test"
+    },
+    {
+     "ㄷ": "대",
+     "ㄸ": "때"
+    },
+    {
+     "ㄷ": "도",
+     "ㅌ": "토"
+    },
+    {
+     "ㄸ": "똥",
+     "ㅌ": "통",
+     "_": "test"
+    },
+    {
+     "ㄷ": "담",
+     "ㄸ": "땀"
+    },
+    {
+     "ㄷ": "덜다",
+     "ㅌ": "털다"
+    },
+    {
+     "ㄷ": "대도",
+     "ㅌ": "태도",
+     "_": "test"
+    },
+    {
+     "ㄷ": "도로",
+     "ㅌ": "토로"
+    },
+    {
+     "ㄷ": "독",
+     "ㄸ": "똑"
+    },
+    {
+     "ㄷ": "둥",
+     "ㅌ": "퉁",
+     "_": "test"
+    },
+    {
+     "ㄷ": "도의",
+     "ㅌ": "토의"
+    },
+    {
+     "ㄷ": "동계",
+     "ㅌ": "통계"
+    },
+    {
+     "ㄷ": "동기",
+     "ㅌ": "통기",
+     "_": "test"
+    },
+    {
+     "ㄷ": "당기다",
+     "ㄸ": "땅기다"
+    },
+    {
+     "ㄷ": "듯하다",
+     "ㄸ": "뜻하다"
+    },
+    {
+     "ㄸ": "뜰",
+     "ㅌ": "틀",
+     "_": "test"
+    },
+    {
+     "ㄷ": "대세",
+     "ㅌ": "태세"
+    },
+    {
+     "ㄷ": "더럭",
+     "ㅌ": "터럭"
+    },
+    {
+     "ㄷ": "도래",
+     "ㄸ": "또래",
+     "_": "test"
+    },
+    {
+     "ㄷ": "도성",
+     "ㅌ": "토성"
+    },
+    {
+     "ㄷ": "두서",
+     "ㅌ": "투서"
+    }
+   ]
+  },
+  {
+   "id": "rule-l",
+   "title": "ㄴ next to ㄹ becomes ㄹ",
+   "kind": "rule",
+   "status": "rule",
+   "exit": 0.9,
+   "ask": "How is it said?",
+   "explain": [
+    "ㄴ and ㄹ side by side are both said ㄹ, a long “l”: 연락 is said [열락], 설날 is said [설랄].",
+    "Some longer words go the other way: 생산량 is said [생산냥].",
+    "Keep the tongue tip up the whole time."
+   ],
+   "say": [
+    "연락",
+    "설날",
+    "인류",
+    "편리",
+    "실내"
+   ],
+   "items": [
+    {
+     "word": "연락",
+     "said": "열락",
+     "others": [
+      "연락",
+      "연낙"
+     ]
+    },
+    {
+     "word": "설날",
+     "said": "설랄",
+     "others": [
+      "설날",
+      "선날"
+     ]
+    },
+    {
+     "word": "한류",
+     "said": "할류",
+     "others": [
+      "한류",
+      "한뉴"
+     ],
+     "_": "test"
+    },
+    {
+     "word": "인류",
+     "said": "일류",
+     "others": [
+      "인류",
+      "인뉴"
+     ]
+    },
+    {
+     "word": "편리",
+     "said": "펼리",
+     "others": [
+      "편리",
+      "편니"
+     ]
+    },
+    {
+     "word": "관련",
+     "said": "괄련",
+     "others": [
+      "관련",
+      "관년"
+     ],
+     "_": "test"
+    },
+    {
+     "word": "논리",
+     "said": "놀리",
+     "others": [
+      "논리",
+      "논니"
+     ]
+    },
+    {
+     "word": "실내",
+     "said": "실래",
+     "others": [
+      "실내",
+      "신내"
+     ]
+    },
+    {
+     "word": "진리",
+     "said": "질리",
+     "others": [
+      "진리",
+      "진니"
+     ],
+     "_": "test"
+    },
+    {
+     "word": "난로",
+     "said": "날로",
+     "others": [
+      "난로",
+      "난노"
+     ]
+    },
+    {
+     "word": "실력",
+     "said": "실력",
+     "others": [
+      "신력",
+      "실녁"
+     ]
+    },
+    {
+     "word": "생산량",
+     "said": "생산냥",
+     "others": [
+      "생산량",
+      "생살량"
+     ]
+    },
+    {
+     "word": "전라도",
+     "said": "절라도",
+     "others": [
+      "전라도",
+      "전나도"
+     ],
+     "_": "test"
+    },
+    {
+     "word": "한라산",
+     "said": "할라산",
+     "others": [
+      "한라산",
+      "한나산"
+     ],
+     "_": "test"
+    },
+    {
+     "word": "달력",
+     "said": "달력",
+     "others": [
+      "단력",
+      "달녁"
+     ],
+     "_": "test"
+    }
+   ]
+  },
+  {
+   "id": "stops-ch",
+   "title": "ㅈ, ㅉ and ㅊ at the start",
+   "kind": "contrast",
+   "status": "predicted",
+   "exit": 0.7,
+   "choices": [
+    "ㅈ",
+    "ㅉ",
+    "ㅊ"
+   ],
+   "ask": "Which word did you hear?",
+   "explain": [
+    "ㅈ is LOW and breathy, ㅊ is HIGH with a puff, ㅉ is HIGH, tight and dry. All three are close to “tch” in “tchau”.",
+    "ㅈ is never the “j” of “janela”."
+   ],
+   "say": [
+    "자다",
+    "차",
+    "짜다",
+    "친구",
+    "주말",
+    "진짜",
+    "찌개",
+    "책"
+   ],
+   "items": [
+    {
+     "ㅈ": "잠",
+     "ㅊ": "참"
+    },
+    {
+     "ㅈ": "진하다",
+     "ㅊ": "친하다"
+    },
+    {
+     "ㅈ": "절",
+     "ㅊ": "철",
+     "_": "test"
+    },
+    {
+     "ㅈ": "지르다",
+     "ㅉ": "찌르다"
+    },
+    {
+     "ㅈ": "장",
+     "ㅉ": "짱"
+    },
+    {
+     "ㅈ": "조기",
+     "ㅊ": "초기",
+     "_": "test"
+    },
+    {
+     "ㅈ": "작",
+     "ㅉ": "짝"
+    },
+    {
+     "ㅉ": "찜",
+     "ㅊ": "침"
+    },
+    {
+     "ㅈ": "종",
+     "ㅊ": "총",
+     "_": "test"
+    },
+    {
+     "ㅈ": "정",
+     "ㅊ": "청"
+    },
+    {
+     "ㅈ": "자비",
+     "ㅊ": "차비"
+    },
+    {
+     "ㅈ": "전문",
+     "ㅊ": "천문",
+     "_": "test"
+    },
+    {
+     "ㅈ": "접",
+     "ㅉ": "쩝",
+     "_": "test"
+    },
+    {
+     "ㅈ": "장구",
+     "ㅉ": "짱구",
+     "_": "test"
+    },
+    {
+     "ㅉ": "째다",
+     "ㅊ": "채다",
+     "_": "test"
+    },
+    {
+     "ㅈ": "죄다",
+     "ㅊ": "최다"
+    },
+    {
+     "ㅈ": "좍",
+     "ㅉ": "쫙"
+    },
+    {
+     "ㅈ": "장해",
+     "ㅊ": "창해",
+     "_": "test"
+    },
+    {
+     "ㅈ": "재취",
+     "ㅊ": "채취"
+    },
+    {
+     "ㅈ": "전대",
+     "ㅊ": "천대"
+    },
+    {
+     "ㅈ": "전연",
+     "ㅊ": "천연",
+     "_": "test"
+    },
+    {
+     "ㅈ": "절교",
+     "ㅊ": "철교"
+    },
+    {
+     "ㅈ": "절로",
+     "ㅊ": "철로"
+    },
+    {
+     "ㅈ": "절벽",
+     "ㅊ": "철벽",
+     "_": "test"
+    }
+   ]
+  },
+  {
+   "id": "s-ss",
+   "title": "ㅅ and ㅆ",
+   "kind": "contrast",
+   "status": "predicted",
+   "exit": 0.75,
+   "choices": [
+    "ㅅ",
+    "ㅆ"
+   ],
+   "ask": "Which word did you hear?",
+   "explain": [
+    "ㅅ is soft, with breath running into the vowel. ㅆ is longer and sharper, and the vowel after it is tight. Pitch does not help here, because both start high. Your “s” in “sapo” is closer to ㅆ.",
+    "Before ㅣ both turn towards “x” in “xícara”."
+   ],
+   "say": [
+    "사다",
+    "싸다",
+    "쌀",
+    "살",
+    "시간",
+    "아저씨",
+    "쓰다",
+    "수업"
+   ],
+   "items": [
+    {
+     "ㅅ": "살",
+     "ㅆ": "쌀"
+    },
+    {
+     "ㅅ": "상",
+     "ㅆ": "쌍"
+    },
+    {
+     "ㅅ": "설다",
+     "ㅆ": "썰다",
+     "_": "test"
+    },
+    {
+     "ㅅ": "살집",
+     "ㅆ": "쌀집"
+    },
+    {
+     "ㅅ": "시름",
+     "ㅆ": "씨름"
+    },
+    {
+     "ㅅ": "수군대다",
+     "ㅆ": "쑤군대다",
+     "_": "test"
+    },
+    {
+     "ㅅ": "숙덕이다",
+     "ㅆ": "쑥덕이다"
+    },
+    {
+     "ㅅ": "실룩대다",
+     "ㅆ": "씰룩대다"
+    },
+    {
+     "ㅅ": "실룩이다",
+     "ㅆ": "씰룩이다",
+     "_": "test"
+    }
+   ]
+  },
+  {
+   "id": "rule-palatal",
+   "title": "ㄷ and ㅌ before 이",
+   "kind": "rule",
+   "status": "rule",
+   "exit": 0.9,
+   "ask": "How is it said?",
+   "explain": [
+    "ㄷ or ㅌ before the ending 이 or 히 becomes ㅈ or ㅊ: 같이 is said [가치]. It is the change you know from “tia” in much of Brazil.",
+    "It happens only before an ending. Inside a word ㄷ and ㅌ stay: 어디 is said [어디], 티셔츠 keeps its ㅌ."
+   ],
+   "say": [
+    "같이",
+    "굳이",
+    "붙이다",
+    "묻히다"
+   ],
+   "items": [
+    {
+     "word": "같이",
+     "said": "가치",
+     "others": [
+      "가티",
+      "갇이"
+     ]
+    },
+    {
+     "word": "굳이",
+     "said": "구지",
+     "others": [
+      "구디",
+      "굳이"
+     ]
+    },
+    {
+     "word": "해돋이",
+     "said": "해도지",
+     "others": [
+      "해도디",
+      "해돋이"
+     ]
+    },
+    {
+     "word": "맏이",
+     "said": "마지",
+     "others": [
+      "마디",
+      "맏이"
+     ],
+     "_": "test"
+    },
+    {
+     "word": "미닫이",
+     "said": "미다지",
+     "others": [
+      "미다디",
+      "미닫이"
+     ]
+    },
+    {
+     "word": "붙이다",
+     "said": "부치다",
+     "others": [
+      "부티다",
+      "붇이다"
+     ]
+    },
+    {
+     "word": "닫히다",
+     "said": "다치다",
+     "others": [
+      "다티다",
+      "닫이다"
+     ],
+     "_": "test"
+    },
+    {
+     "word": "묻히다",
+     "said": "무치다",
+     "others": [
+      "무티다",
+      "묻이다"
+     ]
+    },
+    {
+     "word": "어디",
+     "said": "어디",
+     "others": [
+      "어지",
+      "어치"
+     ]
+    },
+    {
+     "word": "굳히다",
+     "said": "구치다",
+     "others": [
+      "구티다",
+      "굳이다"
+     ],
+     "_": "test"
+    },
+    {
+     "word": "갇히다",
+     "said": "가치다",
+     "others": [
+      "가티다",
+      "갇이다"
+     ],
+     "_": "test"
+    },
+    {
+     "word": "여닫이",
+     "said": "여다지",
+     "others": [
+      "여다디",
+      "여닫이"
+     ],
+     "_": "test"
+    },
+    {
+     "word": "잔디",
+     "said": "잔디",
+     "others": [
+      "잔지",
+      "잔치"
+     ],
+     "_": "test"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,338 @@
+{
+ "checked": "2026-12-23",
+ "status_meaning": {
+  "official": "announced for this year",
+  "provisional": "announced, may still change",
+  "expected": "last year's date moved by a year; check before relying on it"
+ },
+ "sources": [
+  {
+   "name": "TOPIK schedule",
+   "url": "https://www.topik.go.kr",
+   "look_for": "the yearly schedule, and the list of countries and centres for each test"
+  },
+  {
+   "name": "Study in Korea (GKS notices)",
+   "url": "https://www.studyinkorea.go.kr",
+   "look_for": "the 2027 Global Korea Scholarship guideline for graduate degrees"
+  },
+  {
+   "name": "Brazil: Centro de Educação Coreana em São Paulo",
+   "url": "https://cecsp.com.br/kr/?page_id=793",
+   "look_for": "TOPIK registration; the window is short and separate from Korea's"
+  }
+ ],
+ "levels": {
+  "TOPIK I": {
+   "levels": "1-2",
+   "for": "beginners",
+   "parts": "listening and reading"
+  },
+  "TOPIK II": {
+   "levels": "3-6",
+   "parts": "listening 50, writing 4, reading 50",
+   "points": 300,
+   "pass": {
+    "3": 120,
+    "4": 150,
+    "5": 190,
+    "6": 230
+   }
+  }
+ },
+ "rules": [
+  {
+   "what": "TOPIK 5 or 6 within the first 6 months of the language program ends the language year early, and the degree must start the following semester.",
+   "source": "https://www.esteri.it/wp-content/uploads/2026/02/2026-GKS-G-Application-Guidelines-English.pdf",
+   "year": 2026
+  },
+  {
+   "what": "TOPIK 3 is needed to enter the degree. Some departments ask for 4.",
+   "source": "https://www.esteri.it/wp-content/uploads/2026/02/2026-GKS-G-Application-Guidelines-English.pdf",
+   "year": 2026
+  },
+  {
+   "what": "The guideline does not say whether the test date or the result date counts. Plan for the result date and ask the institute.",
+   "source": "https://www.esteri.it/wp-content/uploads/2026/02/2026-GKS-G-Application-Guidelines-English.pdf",
+   "year": 2026
+  },
+  {
+   "what": "TOPIK 3 or higher adds 10% in the selection. Science and engineering applicants without it get 5%.",
+   "source": "https://www.esteri.it/wp-content/uploads/2026/02/2026-GKS-G-Application-Guidelines-English.pdf",
+   "year": 2026
+  }
+ ],
+ "dates": [
+  {
+   "id": "topik-ibt-18-registration",
+   "date": "2027-01-12",
+   "end": "2027-01-18",
+   "what": "TOPIK IBT 18 (computer) registration",
+   "status": "provisional",
+   "source": "https://www.topik.go.kr"
+  },
+  {
+   "id": "brazil-april-registration",
+   "date": "2027-01-18",
+   "end": "2027-01-29",
+   "what": "Registration in São Paulo for the April TOPIK. In 2026 it was 19-28 January, only ten days",
+   "status": "expected",
+   "source": "https://cecsp.com.br/kr/?page_id=793"
+  },
+  {
+   "id": "topik-111-registration",
+   "date": "2027-01-26",
+   "end": "2027-02-01",
+   "what": "TOPIK 111 (paper) registration in Korea; other countries differ",
+   "status": "provisional",
+   "source": "https://www.topik.go.kr"
+  },
+  {
+   "id": "gks-guideline",
+   "date": "2027-02-02",
+   "what": "GKS-G 2027 guideline published. Read the TOPIK and language-year pages first",
+   "status": "expected",
+   "source": "https://www.esteri.it/wp-content/uploads/2026/02/2026-GKS-G-Application-Guidelines-English.pdf"
+  },
+  {
+   "id": "gks-embassy",
+   "date": "2027-02-12",
+   "end": "2027-02-25",
+   "what": "GKS-G 2027 applications through the embassy (2026 window, moved by a year)",
+   "status": "expected",
+   "source": "https://www.esteri.it/wp-content/uploads/2026/02/2026-GKS-G-Application-Guidelines-English.pdf",
+   "frees_time": true
+  },
+  {
+   "id": "gks-university",
+   "date": "2027-02-15",
+   "end": "2027-04-15",
+   "what": "GKS-G 2027 applications through universities; each one sets its own deadline",
+   "status": "expected",
+   "source": "https://www.esteri.it/wp-content/uploads/2026/02/2026-GKS-G-Application-Guidelines-English.pdf",
+   "frees_time": true
+  },
+  {
+   "id": "topik-112-registration",
+   "date": "2027-03-09",
+   "end": "2027-03-15",
+   "what": "TOPIK 112 (paper) registration in Korea; other countries differ",
+   "status": "provisional",
+   "source": "https://www.topik.go.kr"
+  },
+  {
+   "id": "gks-round-1",
+   "date": "2027-03-17",
+   "what": "GKS-G 2027 embassy first-round results",
+   "status": "expected",
+   "source": "https://www.esteri.it/wp-content/uploads/2026/02/2026-GKS-G-Application-Guidelines-English.pdf"
+  },
+  {
+   "id": "topik-ibt-18",
+   "date": "2027-03-20",
+   "what": "TOPIK IBT 18 (computer) test; no centre in Brazil was found",
+   "status": "provisional",
+   "source": "https://www.topik.go.kr"
+  },
+  {
+   "id": "topik-ibt-19-registration",
+   "date": "2027-04-06",
+   "end": "2027-04-12",
+   "what": "TOPIK IBT 19 (computer) registration",
+   "status": "provisional",
+   "source": "https://www.topik.go.kr"
+  },
+  {
+   "id": "topik-ibt-18-results",
+   "date": "2027-04-09",
+   "what": "TOPIK IBT 18 (computer) results",
+   "status": "provisional",
+   "source": "https://www.topik.go.kr"
+  },
+  {
+   "id": "topik-111",
+   "date": "2027-04-10",
+   "end": "2027-04-11",
+   "what": "TOPIK 111 (paper) test",
+   "status": "provisional",
+   "source": "https://www.topik.go.kr"
+  },
+  {
+   "id": "topik-113-registration",
+   "date": "2027-04-20",
+   "end": "2027-04-26",
+   "what": "TOPIK 113 (paper) registration in Korea; other countries differ",
+   "status": "provisional",
+   "source": "https://www.topik.go.kr"
+  },
+  {
+   "id": "topik-112",
+   "date": "2027-05-15",
+   "end": "2027-05-16",
+   "what": "TOPIK 112 (paper) test",
+   "status": "provisional",
+   "source": "https://www.topik.go.kr"
+  },
+  {
+   "id": "topik-111-results",
+   "date": "2027-05-31",
+   "what": "TOPIK 111 (paper) results",
+   "status": "provisional",
+   "source": "https://www.topik.go.kr"
+  },
+  {
+   "id": "topik-ibt-19",
+   "date": "2027-06-12",
+   "what": "TOPIK IBT 19 (computer) test; no centre in Brazil was found",
+   "status": "provisional",
+   "source": "https://www.topik.go.kr"
+  },
+  {
+   "id": "topik-112-results",
+   "date": "2027-06-24",
+   "what": "TOPIK 112 (paper) results",
+   "status": "provisional",
+   "source": "https://www.topik.go.kr"
+  },
+  {
+   "id": "gks-final",
+   "date": "2027-06-30",
+   "what": "GKS-G 2027 final selection",
+   "status": "expected",
+   "source": "https://www.esteri.it/wp-content/uploads/2026/02/2026-GKS-G-Application-Guidelines-English.pdf"
+  },
+  {
+   "id": "topik-ibt-19-results",
+   "date": "2027-07-02",
+   "what": "TOPIK IBT 19 (computer) results",
+   "status": "provisional",
+   "source": "https://www.topik.go.kr"
+  },
+  {
+   "id": "topik-113",
+   "date": "2027-07-03",
+   "end": "2027-07-04",
+   "what": "TOPIK 113 (paper) test",
+   "status": "provisional",
+   "source": "https://www.topik.go.kr"
+  },
+  {
+   "id": "topik-ibt-20-registration",
+   "date": "2027-07-06",
+   "end": "2027-07-12",
+   "what": "TOPIK IBT 20 (computer) registration",
+   "status": "provisional",
+   "source": "https://www.topik.go.kr"
+  },
+  {
+   "id": "topik-114-registration",
+   "date": "2027-08-03",
+   "end": "2027-08-09",
+   "what": "TOPIK 114 (paper) registration in Korea; other countries differ",
+   "status": "provisional",
+   "source": "https://www.topik.go.kr"
+  },
+  {
+   "id": "topik-113-results",
+   "date": "2027-08-12",
+   "what": "TOPIK 113 (paper) results",
+   "status": "provisional",
+   "source": "https://www.topik.go.kr"
+  },
+  {
+   "id": "topik-ibt-21-registration",
+   "date": "2027-08-17",
+   "end": "2027-08-23",
+   "what": "TOPIK IBT 21 (computer) registration",
+   "status": "provisional",
+   "source": "https://www.topik.go.kr"
+  },
+  {
+   "id": "topik-ibt-20",
+   "date": "2027-08-28",
+   "what": "TOPIK IBT 20 (computer) test; no centre in Brazil was found",
+   "status": "provisional",
+   "source": "https://www.topik.go.kr"
+  },
+  {
+   "id": "topik-115-registration",
+   "date": "2027-08-31",
+   "end": "2027-09-06",
+   "what": "TOPIK 115 (paper) registration in Korea; other countries differ",
+   "status": "provisional",
+   "source": "https://www.topik.go.kr"
+  },
+  {
+   "id": "topik-ibt-20-results",
+   "date": "2027-09-17",
+   "what": "TOPIK IBT 20 (computer) results",
+   "status": "provisional",
+   "source": "https://www.topik.go.kr"
+  },
+  {
+   "id": "topik-ibt-22-registration",
+   "date": "2027-09-21",
+   "end": "2027-09-27",
+   "what": "TOPIK IBT 22 (computer) registration",
+   "status": "provisional",
+   "source": "https://www.topik.go.kr"
+  },
+  {
+   "id": "topik-114",
+   "date": "2027-10-16",
+   "end": "2027-10-17",
+   "what": "TOPIK 114 (paper) test",
+   "status": "provisional",
+   "source": "https://www.topik.go.kr"
+  },
+  {
+   "id": "topik-ibt-21",
+   "date": "2027-10-23",
+   "what": "TOPIK IBT 21 (computer) test; no centre in Brazil was found",
+   "status": "provisional",
+   "source": "https://www.topik.go.kr"
+  },
+  {
+   "id": "topik-ibt-21-results",
+   "date": "2027-11-12",
+   "what": "TOPIK IBT 21 (computer) results",
+   "status": "provisional",
+   "source": "https://www.topik.go.kr"
+  },
+  {
+   "id": "topik-115",
+   "date": "2027-11-14",
+   "what": "TOPIK 115 (paper) test",
+   "status": "provisional",
+   "source": "https://www.topik.go.kr"
+  },
+  {
+   "id": "topik-ibt-22",
+   "date": "2027-11-27",
+   "what": "TOPIK IBT 22 (computer) test; no centre in Brazil was found",
+   "status": "provisional",
+   "source": "https://www.topik.go.kr"
+  },
+  {
+   "id": "topik-114-results",
+   "date": "2027-12-09",
+   "what": "TOPIK 114 (paper) results",
+   "status": "provisional",
+   "source": "https://www.topik.go.kr"
+  },
+  {
+   "id": "topik-ibt-22-results",
+   "date": "2027-12-17",
+   "what": "TOPIK IBT 22 (computer) results",
+   "status": "provisional",
+   "source": "https://www.topik.go.kr"
+  },
+  {
+   "id": "topik-115-results",
+   "date": "2027-12-23",
+   "what": "TOPIK 115 (paper) results",
+   "status": "provisional",
+   "source": "https://www.topik.go.kr"
+  }
+ ]
+}

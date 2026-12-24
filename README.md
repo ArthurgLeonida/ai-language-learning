@@ -1,0 +1,96 @@
+# Language tutor
+
+Learn a language by talking with Claude Code or Codex. The tutor plans short sessions, makes you speak and write first, and checks what it teaches against a real dictionary. Anki schedules the words. A page on your own computer trains your ear and lets you compare your voice with a native speaker's.
+
+Korean is ready. [Other languages](languages/README.md) need a pack, and the tutor can build one with you.
+
+## Start
+
+You need Python 3.9 or newer, and Claude Code or Codex. For words, add [Anki](https://apps.ankiweb.net/) with the AnkiConnect add-on (Tools > Add-ons > Get Add-ons, code `2055492159`).
+
+1. Open this folder in your assistant.
+2. Send `tutor setup-language ko`. It takes about 30 minutes and can stop after any step.
+3. From then on, send `tutor study` once a day.
+
+| In chat | Claude Code | Codex | What it does |
+|---|---|---|---|
+| `tutor study [short\|normal\|long]` | `/study` | `$tutor study` | The daily session. A short day is 15–20 minutes |
+| `tutor talk [scene]` | `/talk` | `$tutor talk` | A role-play with a goal, typed or by voice, then a debrief |
+| `tutor sounds` | `/sounds` | `$tutor sounds` | The practice page for hearing and saying sounds |
+| `tutor progress [month]` | `/progress` | `$tutor progress` | Active days, what holds, coming dates. Once a month, a real check |
+| `tutor setup-language <code>` | `/setup-language` | `$tutor setup-language` | A new language |
+
+You can also just say what you want: "Fifteen minutes of Korean, please."
+
+Use one assistant at a time. Both read the same files, so a session you pause in one can go on in the other.
+
+## How it teaches
+
+- **You try first.** Then comes a signal, a hint, and only then the answer. You get three corrections at most, each marked *certain*, *likely* or *ask a native speaker*.
+- **A session has a fixed shape:** Anki, a short recall, one focus, a small real task, a close. The focus goes to what you practised least.
+- **A grammar point counts as learned** when you use it by yourself, a week or more later.
+- **Missed days are fine.** After a break the reviews come first and nothing new is added until they are clear.
+- **You decide the pace.** The tutor asks every two weeks whether you have more time. It never adds time by itself.
+
+The reasons, with sources and how strong each one is, are in [tutor/research.md](tutor/research.md).
+
+## Pronunciation
+
+Start in the first week, with your ears. Three tools, each for what it can really do:
+
+1. **Practice page** (`tutor sounds`), ten minutes, two or three times a week. You hear a word and choose what it was. Then you say it, and compare.
+2. **Voice chat** with Claude or ChatGPT, once you can say about 20 sentences without help. The tutor writes a brief to paste in. It is good for quick answers. It cannot judge your accent, because the tutor only gets a transcript.
+3. **A teacher**, later. One lesson a month finds what no tool finds.
+
+### Voice chat
+
+Set the language of voice input first. In the Claude app on Android: Settings > Voice and dictation > Language. On the web and the desktop: Settings > General > Voice. Paste the transcript back into the tutor's chat for the debrief.
+
+### Scores from Azure (optional)
+
+With a free key the page can also tell you which word was unclear, and cards get audio for their sentences.
+
+1. Create a *Speech* resource in the [Azure portal](https://portal.azure.com) with the pricing tier **Free F0**. Signing up may ask for a card. F0 stops at its limit instead of charging.
+2. Copy `.env.example` to `.env`, and fill in the key and the region. Git ignores this file.
+3. Run `python tools/audio.py calibrate`. It tests whether Azure can tell a right word from a wrong one. Before that, the page says only "understood" or "not understood". If the test fails, it shows only what Azure heard.
+
+Only the clip you score is sent. Microsoft states that it [does not keep audio](https://learn.microsoft.com/en-us/azure/ai-foundry/responsible-ai/speech-service/speech-to-text/data-privacy-security) from pronunciation assessment, and that [logging is off by default](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/logging-audio-transcription). The page never writes your recordings to disk.
+
+## Anki and the tablet
+
+- Setup creates one deck, one card type and one settings group for it. Your other decks stay as they are.
+- New words wait in a queue while Anki is closed. Send them with `python tools/anki.py push`.
+- Cards sent before you had an Azure key have no sentence audio. `python tools/anki.py sound` adds it, 100 cards at a time.
+- On a phone or tablet, use AnkiDroid with the same AnkiWeb account. Turn on automatic sync there. It is off by default. Syncing uploads your Anki collection to that account. If you review only on this computer, you do not need it. Setup asks you, and the tutor keeps to your answer. Anki itself also syncs when it opens and closes if it is logged in. That is a setting in Anki's preferences.
+- The tutor tells you when a handwritten page is worth it, and what to call it: `2026-12-23 은/는`. Any notes app will do. You can send a photo to have your spelling checked.
+
+## Codex and the network
+
+Codex blocks internet access for commands by default. On Windows (tested with version 0.180) it still reaches Anki on your own computer, so lessons and cards work. What does not work is downloading recordings and dictionary files, and Azure. To allow the internet for one session:
+
+```
+codex --config sandbox_workspace_write.network_access=true
+```
+
+This opens the internet for every command in that session. On macOS or Linux, Codex may block Anki too. Cards then wait in the queue until a session can reach it.
+
+## Your data
+
+`learner/` holds your progress and `data/` holds downloads. Git ignores both, so make your own backup of `learner/`. The practice page answers only to this computer. What leaves your computer:
+
+- What you write to your assistant.
+- If you sync Anki: your whole collection, to your own private AnkiWeb account. That includes the cards made here, the sentences on them and their recordings.
+- If you add an Azure key: the words, sentences and clips that go to Azure.
+
+Without a key, the page reads lesson sentences with the browser's own voice. In Chrome that is often an online voice from Google, which then receives the sentence.
+
+## Development
+
+The tools use Python's standard library only.
+
+```
+python -m unittest discover -s tests
+python tools/packs.py validate --lang ko
+```
+
+Korean words, meanings and examples come from the [Korean Learners' Dictionary](https://krdict.korean.go.kr) of the National Institute of Korean Language (한국어기초사전, 국립국어원), CC BY-SA 2.0 KR. `languages/ko/core.json` is an adapted extract under the same licence. Its recordings have their own terms, so they are downloaded to your computer and never shared from here.

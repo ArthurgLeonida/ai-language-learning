@@ -1,0 +1,68 @@
+# Study
+
+The daily session. Arguments: a length (`short`, `normal`, `long`), a number of minutes, or a language code. All optional. With a language code, add `--lang <code>` to every command below.
+
+## Open
+
+1. If the learner gave no length, ask one question: "How long do you have: 15–20 minutes, or a normal day?" Use what they answer.
+2. Run `python tools/anki.py sync` first, so that reviews from other devices count. It does nothing if the learner said no to syncing. If it says that nobody asked yet, ask now. If it fails for another reason, go on. Then run `python tools/session.py start --length <short|normal|long>`, or `--minutes <N>` when they named a number. If the language is not set up, go to `tutor/workflows/setup-language.md`.
+3. Read `learner/<lang>/profile.md`, `tutor/voice.md` and `tutor/method.md`, unless you already did in this conversation.
+4. Greet the learner in the target language, and say the plan in one line. If `resumed` is true, continue from `continue_from` and `note`. The blocks that are left were cut to the time they have now, so use the new block numbers.
+
+The answer from `start` can also contain:
+
+| Field | What to do |
+|---|---|
+| `ask_pace` | Ask this question first, word for word. Run `session.py pace yes` or `pace no` with the answer. It applies from the next session. In light mode, add that today stays light either way. |
+| `suggest_more_time_because` | Say in one sentence that this is over, and ask if they want longer normal days. On a yes: `session.py pace raise`. On a no: `session.py pace no`, so that it is not asked again. |
+| `left_over` | An earlier session stopped early. Say where, and offer to pick it up in the block it fits. Do not add a block for it. |
+| `light_mode` | Follow **After a gap** in `tutor/method.md`. If `new_words_paused` is not there, offer `python tools/anki.py new-per-day 0`, then `python tools/anki.py sync`. |
+| `new_words_paused` without `light_mode` | The reviews are clear again. Offer `python tools/anki.py new-per-day 7`, then `python tools/anki.py sync`. |
+| `coming_dates` | Mention only what needs action in the next days, such as a registration window. |
+| `check_dates_online` | At the end of the session, do **Check the dates** in `tutor/workflows/progress.md`. |
+| `can_do_check_due` | Offer the monthly check from `tutor/workflows/progress.md` in place of the task block, or of the focus block if there is no task. Leave the replaced block open: do not run `block` for it. |
+| `anki` with `reachable: false` | Say `why` once. If the deck exists, reviews can be done on the phone or tablet. If it does not, offer step 5 of `setup-language.md`, and go on without the reviews block. |
+| `anki.unseen` + `anki.waiting_to_send` below 20, not in light mode | Core words are running out. At the end of the session run `python tools/anki.py core --count 50`, then `push`. |
+
+Never ask two of these in the same message.
+
+## Blocks
+
+Work through `blocks` in order. After each one, run `python tools/session.py block <number> --minutes <real minutes>`.
+
+**reviews.** Send the learner to Anki. Name the number of due cards when `anki.due` is known, and of new ones: up to seven of `anki.unseen`, or none while new words are paused. Wait until they say they are done. Ask if any card annoyed them, and use that word later. Do not quiz them on the cards again.
+
+**recall.** Use `recall_points`, `recall_errors` and two or three words from `anki.weak` or `anki.new_lately`. Write new prompts that need them. A short session has no recall block: open its second block with the recall point and the saved mistake.
+
+**teach.** `points` holds the grammar point. Follow **A new grammar point** in `tutor/method.md`. Read `languages/<lang>/pack.json` for the tutor notes first. Run `session.py taught <point>` after your explanation and before the first exercise, because attempts are saved only for a point that was taught. If they show from the start that they already use it, run `taught <point> --known` instead. It names the point this session teaches instead. Read that one with `packs.py point <id>`.
+
+A point marked `outline` has no lesson yet. Prepare it first: look up the pattern with `packs.py lookup`, write four examples with known words, and tell the learner that this explanation comes from you and the dictionary, not from a checked lesson.
+
+**practise.** The named points are weak. No new explanation unless they ask. Two exercises where the learner must choose between a point and its nearest neighbour, then one free sentence for each.
+
+**listening, reading, writing, speaking** (as a focus block) and **task** (with a `skill`): follow **Skills** and **Tasks** in `tutor/method.md`. For listening or saying things aloud:
+1. Write `learner/<lang>/input.json` with a title and 3 to 8 sentences.
+2. Run `python tools/audio.py lesson --values`.
+3. Start `python tools/practice.py --lesson` in the background, if it is not running, and tell the learner what to listen for. If it is running, ask them to reload the page.
+
+**sounds.** Follow `tutor/workflows/sounds.md`. The page counts its own minutes and closes this block, so do not run `block` for it.
+
+**talk.** A role-play of about ten minutes. Follow `tutor/workflows/talk.md` from **Choose the scene**, typed, and do not open a second session.
+
+**close.**
+1. The learner writes from memory: one sentence with today's point and one thing that was hard.
+2. Propose up to three words for Anki. Show word, meaning and example. After approval, write them to `input.json` and run `python tools/anki.py add --values`, then `push`. If `add` refuses a card, it leaves that one in `input.json` and says why: correct it there and run `add` again. If `push` says that sounds are still missing, `python tools/anki.py sound` adds them later. No new words in light mode.
+3. Suggest one page for the tablet notes, if today earned one.
+
+## During the session
+
+- After each grammar try in any block, run `python tools/session.py attempt <point> pass|partial|fail`, with `--helped` or `--free` when it applies. Without this, points never count as learned and new ones stop coming.
+- When a saved mistake is now right without help, run `python tools/session.py fixed <number>`.
+- Save a mistake worth meeting again: `python tools/session.py error --values`.
+- If the learner wants to stop, or the chat is getting long, pause: `python tools/session.py save --values` with `next` (the exact next step) and `note`. The session can go on later the same day in either assistant.
+
+## Finish
+
+Write `input.json` with `note` (one line: what went well, what to pick up next) and `reviews_left` if you know it. In light mode always ask how many reviews are left: light mode ends only when that number is low. Run `python tools/session.py finish --values`.
+
+Close in two or three lines: what they can do now, and one thing to watch for. Then run `python tools/anki.py sync` if Anki is open and cards were sent.

@@ -1,0 +1,52 @@
+# Everything about the learner is personal, except the README.
+/learner/*
+!/learner/README.md
+
+# Downloaded dictionaries, audio and recordings: large, and not ours to redistribute.
+/data/*
+!/data/README.md
+
+# Local client configuration and state.
+CLAUDE.local.md
+/.claude/settings.local.json
+/.claude/worktrees/
+/.codex/*
+
+# Private inputs, backups, recordings and Anki exports copied outside those folders.
+*.pdf
+*.zip
+*.anki2
+*.apkg
+*.colpkg
+*.wav
+*.mp3
+*.webm
+
+# Local environment and keys.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Synthetic fixtures left by an interrupted test run.
+/tests/.test-root-*/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Leftovers from an interrupted write.
+*.tmp
+.lock
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

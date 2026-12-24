@@ -1,0 +1,24 @@
+{
+  "outputStyle": "tutor",
+  "permissions": {
+    "allow": [
+      "Edit(/learner/**)",
+      "Bash(python tools/session.py:*)",
+      "Bash(python tools/packs.py lookup:*)",
+      "Bash(python tools/packs.py point:*)",
+      "Bash(python tools/packs.py validate:*)",
+      "Bash(python tools/anki.py check:*)",
+      "Bash(python tools/anki.py list:*)",
+      "Bash(python tools/anki.py known:*)",
+      "Bash(python tools/practice.py --results:*)",
+      "PowerShell(python tools/session.py:*)",
+      "PowerShell(python tools/packs.py lookup:*)",
+      "PowerShell(python tools/packs.py point:*)",
+      "PowerShell(python tools/packs.py validate:*)",
+      "PowerShell(python tools/anki.py check:*)",
+      "PowerShell(python tools/anki.py list:*)",
+      "PowerShell(python tools/anki.py known:*)",
+      "PowerShell(python tools/practice.py --results:*)"
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "code": "ko",
+  "name": "Korean",
+  "native_name": "한국어",
+  "locale": "ko-KR",
+  "deck": "Languages::Korean",
+  "script": "[가-힣ㄱ-ㅎㅏ-ㅣ]",
+  "romanization": "never",
+  "register": {
+    "default": "해요체",
+    "levels": {
+      "해요체": "polite, everyday; what the tutor uses unless a scene needs something else",
+      "합니다체": "formal; announcements, interviews, presentations, news",
+      "반말": "casual; close friends, children, and only after both agree",
+      "plain": "written; essays, diaries, books, and the TOPIK II essay"
+    }
+  },
+  "focus": {"grammar": 0.45, "listening": 0.18, "reading": 0.15, "writing": 0.13, "speaking": 0.09},
+  "voices": {
+    "cards": "ko-KR-SunHiNeural",
+    "training": ["ko-KR-SunHiNeural", "ko-KR-InJoonNeural"]
+  },
+  "hours_per_level": 200,
+  "tutor_notes": [
+    "Speak 해요체 by default and name the level when you change it. Never mix 반말 with a polite level in one speaker's turn. 해요체 and 합니다체 may stand together: 안녕하세요. 저는 지수입니다.",
+    "Never write romanization, not even once for help. Use Hangul in square brackets for sound: [궁물].",
+    "Look up meaning, politeness and pronunciation with tools/packs.py before you teach a word. Several words share a spelling.",
+    "Quote sound changes from the dictionary. Models are weakest at Korean sound rules.",
+    "은/는 and 이/가 keep causing errors up to the highest levels. Correct them when they change the meaning, and otherwise note them for later.",
+    "Check that the target pattern is really in the sentence you wrote. A near neighbour (-느라 for -아서) is the usual slip."
+  ]
+}

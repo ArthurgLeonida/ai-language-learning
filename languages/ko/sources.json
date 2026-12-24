@@ -1,0 +1,41 @@
+{
+  "dictionary": {
+    "name": "Korean Learners' Dictionary (krdict), National Institute of Korean Language",
+    "page": "https://krdict.korean.go.kr/download/downloadPopup",
+    "download": "https://krdict.korean.go.kr/dicBatchDownload?seq={seq}",
+    "file": "krdict.zip",
+    "licence": "Text: CC BY-SA 2.0 KR. Recordings and pictures carry their own terms per file, so they are never shared. They stay on this computer and, if the learner syncs Anki, in the learner's own private AnkiWeb account.",
+    "attribution": "한국어기초사전, 국립국어원 (CC BY-SA 2.0 KR)"
+  },
+  "official_words": {
+    "name": "Korean standard curriculum vocabulary list, National Institute of Korean Language",
+    "page": "https://www.data.go.kr/data/15152177/fileData.do",
+    "public_data_pk": "15152177",
+    "file": "vocab.csv",
+    "encoding": "utf-8-sig",
+    "licence": "KOGL type 4: private use only, no redistribution of changed versions."
+  },
+  "official_grammar": {
+    "name": "Korean standard curriculum grammar list, National Institute of Korean Language",
+    "page": "https://www.data.go.kr/data/15175098/fileData.do",
+    "public_data_pk": "15175098",
+    "file": "grammar.csv",
+    "encoding": "cp949",
+    "licence": "KOGL type 4: private use only, no redistribution of changed versions."
+  },
+  "combined_words": {
+    "name": "Combined NIKL frequency list and TOPIK vocabulary list",
+    "page": "https://github.com/julienshim/combined_korean_vocabulary_list",
+    "download": "https://raw.githubusercontent.com/julienshim/combined_korean_vocabulary_list/HEAD/results.tsv",
+    "file": "combined.tsv",
+    "encoding": "utf-8",
+    "licence": "Compiled from public NIKL and TOPIK lists. Used only to order words."
+  },
+  "free_course_links": [
+    {"name": "How to Study Korean", "url": "https://www.howtostudykorean.com", "use": "long written explanations of single grammar points"},
+    {"name": "Go! Billy Korean", "url": "https://gobillykorean.com", "use": "video lessons for beginners"},
+    {"name": "Talk To Me In Korean", "url": "https://talktomeinkorean.com", "use": "podcast-style grammar lessons and slow listening"},
+    {"name": "TOPIK GUIDE graded reader", "url": "https://www.topikguide.com", "use": "short graded texts and past papers"},
+    {"name": "Online King Sejong Institute", "url": "https://www.iksi.or.kr", "use": "free structured courses with video"}
+  ]
+}
