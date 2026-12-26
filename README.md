@@ -104,4 +104,10 @@ python -m unittest discover -s tests
 python tools/packs.py validate --lang ko
 ```
 
-Korean words, meanings and examples come from the [Korean Learners' Dictionary](https://krdict.korean.go.kr) of the National Institute of Korean Language (한국어기초사전, 국립국어원), CC BY-SA 2.0 KR. `languages/ko/core.json` is an adapted extract under the same licence. Its recordings have their own terms, so they are downloaded to your computer and never shared from here.
+## Licence
+
+The code and the documents are under the [MIT licence](LICENSE), with one exception: `languages/ko/core.json`.
+
+Its Korean words, meanings and examples come from the [Korean Learners' Dictionary](https://krdict.korean.go.kr) of the National Institute of Korean Language (한국어기초사전, 국립국어원), [CC BY-SA 2.0 KR](https://creativecommons.org/licenses/by-sa/2.0/kr/). The file is an adapted extract, so it stays under that licence. If you share it or a changed version, name the source and keep the licence.
+
+The dictionary's recordings have their own terms, so they are downloaded to your computer and never shared from here.
