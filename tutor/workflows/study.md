@@ -13,16 +13,20 @@ The answer from `start` can also contain:
 
 | Field | What to do |
 |---|---|
+| `first_weeks` | Follow **The first weeks** in `tutor/method.md`. `new_words` is the most new words for today, `words_taught_lately` is what to practise with. |
+| `first_weeks` with `check` | Offer the check from **When it ends** in that section, in place of the last block. Leave that block open. |
+| `sheet_to_correct` | Ask for it in the first block, and correct it there. If they have not done it, offer it as today's last block, or `python tools/sheet.py drop`. No comment about that. |
+| `missed_on_sheets` | Ask for one or two of these in the recall block, and put them on the next sheet. |
 | `ask_pace` | Ask this question first, word for word. Run `session.py pace yes` or `pace no` with the answer. It applies from the next session. In light mode, add that today stays light either way. |
 | `suggest_more_time_because` | Say in one sentence that this is over, and ask if they want longer normal days. On a yes: `session.py pace raise`. On a no: `session.py pace no`, so that it is not asked again. |
 | `left_over` | An earlier session stopped early. Say where, and offer to pick it up in the block it fits. Do not add a block for it. |
-| `light_mode` | Follow **After a gap** in `tutor/method.md`. If `new_words_paused` is not there, offer `python tools/anki.py new-per-day 0`, then `python tools/anki.py sync`. |
+| `light_mode` | Follow **After a gap** in `tutor/method.md`. In the first weeks that is all: no words are taught, so there is nothing to pause. Otherwise, if `new_words_paused` is not there, offer `python tools/anki.py new-per-day 0`, then `python tools/anki.py sync`. |
 | `new_words_paused` without `light_mode` | The reviews are clear again. Offer `python tools/anki.py new-per-day 7`, then `python tools/anki.py sync`. |
 | `coming_dates` | Mention only what needs action in the next days, such as a registration window. |
 | `check_dates_online` | At the end of the session, do **Check the dates** in `tutor/workflows/progress.md`. |
 | `can_do_check_due` | Offer the monthly check from `tutor/workflows/progress.md` in place of the task block, or of the focus block if there is no task. Leave the replaced block open: do not run `block` for it. |
 | `anki` with `reachable: false` | Say `why` once. If the deck exists, reviews can be done on the phone or tablet. If it does not, offer step 5 of `setup-language.md`, and go on without the reviews block. |
-| `anki.unseen` + `anki.waiting_to_send` below 20, not in light mode | Core words are running out. At the end of the session run `python tools/anki.py core --count 50`, then `push`. |
+| `anki.unseen` + `anki.waiting_to_send` below 20, not in light mode and not in the first weeks | Core words are running out. At the end of the session run `python tools/anki.py core --count 50`, then `push`. |
 
 Never ask two of these in the same message.
 
@@ -30,15 +34,26 @@ Never ask two of these in the same message.
 
 Work through `blocks` in order. After each one, run `python tools/session.py block <number> --minutes <real minutes>`.
 
-**reviews.** Send the learner to Anki. Name the number of due cards when `anki.due` is known, and of new ones: up to seven of `anki.unseen`, or none while new words are paused. Wait until they say they are done. Ask if any card annoyed them, and use that word later. Do not quiz them on the cards again.
+**reviews.** Send the learner to Anki. Name the number of due cards when `anki.due` is known, and of new ones: up to seven of `anki.unseen`, or none while new words are paused. While there is no deck yet, use this time for the words block and for asking the last days' words in the chat. Wait until they say they are done. Ask if any card annoyed them, and use that word later. Do not quiz them on the cards again.
 
-**recall.** Use `recall_points`, `recall_errors` and two or three words from `anki.weak` or `anki.new_lately`. Write new prompts that need them. A short session has no recall block: open its second block with the recall point and the saved mistake.
+**recall.** Use `recall_points`, `recall_errors` and two or three words from `anki.weak` or `anki.new_lately`. Write new prompts that need them. A short session has no recall block: open its second block with the recall point and the saved mistake. In the first weeks recall comes first, and a sheet that came back takes its place.
+
+**words.** Only in the first weeks. `new_words` in `first_weeks` says how many. If it is not there or 0, practise the words of the last days instead.
+1. Run `python tools/anki.py next --count <new_words>` and teach these words as in **The first weeks**. A word they know already still gets its card and does not count, so take one more.
+2. Ask for each word once from memory, in mixed order.
+3. Run `python tools/anki.py core --count <the same number>`, then `push`, then `sync`. Do this after teaching, because Anki asks for every card it gets. Words from the learner's own needs go in with `add` and count as well.
+4. Say that the new cards are waiting in Anki, for later today or for the next reviews.
 
 **teach.** `points` holds the grammar point. Follow **A new grammar point** in `tutor/method.md`. Read `languages/<lang>/pack.json` for the tutor notes first. Run `session.py taught <point>` after your explanation and before the first exercise, because attempts are saved only for a point that was taught. If they show from the start that they already use it, run `taught <point> --known` instead. It names the point this session teaches instead. Read that one with `packs.py point <id>`.
 
 A point marked `outline` has no lesson yet. Prepare it first: look up the pattern with `packs.py lookup`, write four examples with known words, and tell the learner that this explanation comes from you and the dictionary, not from a checked lesson.
 
 **practise.** The named points are weak. No new explanation unless they ask. Two exercises where the learner must choose between a point and its nearest neighbour, then one free sentence for each.
+
+**sheet.** Follow **Sheets by hand** in `tutor/method.md`.
+1. Choose the items from `recall_points`, `missed_on_sheets`, `words_taught_lately` and older words (`python tools/anki.py list --all`). Mark those from earlier days with `"old": true`. Write `input.json` and run `python tools/sheet.py make --values`.
+2. Give the learner the path of the PDF, and say they may do it now or later today and send it here as a photo or PDF.
+3. Run `block` for it when you hand it over. Correct it now if it comes back now, otherwise next time.
 
 **listening, reading, writing, speaking** (as a focus block) and **task** (with a `skill`): follow **Skills** and **Tasks** in `tutor/method.md`. For listening or saying things aloud:
 1. Write `learner/<lang>/input.json` with a title and 3 to 8 sentences.
@@ -53,6 +68,8 @@ A point marked `outline` has no lesson yet. Prepare it first: look up the patter
 1. The learner writes from memory: one sentence with today's point and one thing that was hard.
 2. Propose up to three words for Anki. Show word, meaning and example. After approval, write them to `input.json` and run `python tools/anki.py add --values`, then `push`. If `add` refuses a card, it leaves that one in `input.json` and says why: correct it there and run `add` again. If `push` says that sounds are still missing, `python tools/anki.py sound` adds them later. No new words in light mode.
 3. Suggest one page for the tablet notes, if today earned one.
+
+The first weeks have no close: the sheet does its work. Go on with **Finish**.
 
 ## During the session
 

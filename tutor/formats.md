@@ -5,8 +5,9 @@ Sentences travel through `learner/<lang>/input.json`, because shells change acce
 ## What each command reads
 
 ```json
-// session.py init --values
-{"goal": "TOPIK 5 by early 2028, to end the language year early",
+// session.py init --values                      "first_weeks": true for a beginner, see tutor/method.md
+{"first_weeks": true,
+ "goal": "TOPIK 5 by early 2028, to end the language year early",
  "targets": [{"name": "floor", "what": "TOPIK 3", "hours": 550}],
  "periods": [{"from": "2026-12-23", "to": "2027-02-28", "minutes_a_day": 29, "what": "applications come first"},
              {"from": "2027-09-01", "to": "2028-01-15", "hours_a_week": 34, "what": "language year"}],
@@ -40,6 +41,19 @@ Sentences travel through `learner/<lang>/input.json`, because shells change acce
 // anki.py update <key> --values                 shows a preview, then needs --apply <token>
 {"meaning": "to order (food or goods)"}
 
+// sheet.py make --values                        3 to 8 items; "kind" is recall, gap, change, dictation or own
+{"title": "Week 2: who I am",
+ "items": [{"kind": "recall", "ask": "Write the word: water", "answer": "물", "old": true},
+           {"kind": "gap", "ask": "\"I am a student.\" Fill the gap.", "show": "저는 ___이에요.", "answer": "학생", "point": "copula"},
+           {"kind": "change", "ask": "Say that you are not.", "show": "저는 의사예요.", "answer": "저는 의사가 아니에요.", "point": "not-be"},
+           {"kind": "dictation", "ask": "Write sentence 1 from the practice page.", "answer": "이름이 뭐예요?", "old": true},
+           {"kind": "own", "ask": "Write one sentence about a friend."}]}
+
+// sheet.py correct --values                     one result for every item
+{"results": [{"item": 1, "read": "물", "result": "pass"}, {"item": 2, "read": "학샌", "result": "partial"},
+             {"item": 3, "read": "", "result": "blank"}, {"item": 4, "read": "", "result": "unclear"},
+             {"item": 5, "read": "지수는 학생이에요.", "result": "pass"}]}
+
 // audio.py lesson --values                      1 to 20 sentences; "voice" 1 or 2 for two speakers
 {"title": "At the café", "lines": [{"text": "뭐 드릴까요?", "meaning": "What can I get you?", "voice": 2}]}
 ```
@@ -47,6 +61,8 @@ Sentences travel through `learner/<lang>/input.json`, because shells change acce
 (The comments above are not part of the JSON.)
 
 `minutes_a_day` is the average over all seven days, so the forecast stays honest: five 40-minute days a week are 29. When a date moves, give the new `end` too, or `null` if it has none. `"date": null` takes a cancelled event off the list.
+
+On a sheet, `old` marks what was taught on an earlier day, and `read` is what the learner confirmed that they wrote. `unclear` means that it could not be read, and it never counts as a miss. The tool refuses a sheet that shows one of its own answers.
 
 ## Card fields
 
@@ -73,6 +89,8 @@ The tool refuses a card if the word is missing from the example, if the spelling
 | `errors.json` | Mistakes worth meeting again |
 | `cards.json` | Every card, and whether Anki has it |
 | `sounds.jsonl` | Results of the listening rounds |
+| `sheets.json` | Every exercise sheet with its answers and results |
+| `sheets/` | The PDFs to fill in. Finished ones may go here too |
 | `dates.json` | Dates that were checked after the pack was made |
 | `lesson-audio.json` | The sentences now on the practice page |
 

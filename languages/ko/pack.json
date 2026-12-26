@@ -6,6 +6,7 @@
   "deck": "Languages::Korean",
   "script": "[가-힣ㄱ-ㅎㅏ-ㅣ]",
   "romanization": "never",
+  "writing_boxes": true,
   "register": {
     "default": "해요체",
     "levels": {

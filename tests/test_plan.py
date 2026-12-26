@@ -201,6 +201,102 @@ class BlockTests(unittest.TestCase):
         self.assertGreaterEqual(plan.minutes_by(history, "kind")["sounds"], 80)
 
 
+class FirstWeeksTests(unittest.TestCase):
+    """A beginner's first weeks: words lead, busy days stay small, and numbers alone never end the phase."""
+
+    def setUp(self):
+        self.state = {"points": {}, "first_weeks": plan.new_first_weeks(START)}
+
+    def make(self, length, history=(), today=START, points=PATH["points"], **options):
+        return plan.blocks(length, self.state, list(history), points, SHARES, today, **options)
+
+    def test_the_agreed_days_take_30_and_15_minutes(self):
+        normal = self.make("normal")
+        self.assertEqual([(b["kind"], b["minutes"]) for b in normal],
+                         [("recall", 3), ("reviews", 8), ("words", 5), ("teach", 6), ("sheet", 8)])
+        busy = self.make("short", [study(-1, ("teach", "grammar", 6))])
+        self.assertEqual([(b["kind"], b["minutes"]) for b in busy],
+                         [("recall", 3), ("reviews", 8), ("words", 2), ("listening", 2)])
+
+    def test_every_number_of_minutes_is_used_and_never_exceeded(self):
+        histories = ([], [study(-1, ("teach", "grammar", 6))], [study(-1, ("sheet", "writing", 8))])
+        for minutes in range(1, 91):
+            length = plan.pick_length(plan.new_pace(START), None, minutes)
+            for history in histories:
+                for options in ({}, {"sounds_left": True}, {"sheet_open": True}, {"returning": True}):
+                    made = self.make(length, history, minutes=minutes, **options)
+                    total = sum(b["minutes"] for b in made)
+                    self.assertLessEqual(total, minutes, made)
+                    self.assertTrue(all(b["minutes"] > 0 for b in made))
+                    if 13 <= minutes <= 50 and not options.get("returning"):
+                        self.assertEqual(total, minutes, made)
+
+    def run_weeks(self, pattern, weeks=6):
+        taught, history = [{"id": f"p{i}"} for i in range(40)], []
+        for offset in range(7 * weeks):
+            today = day(offset)
+            if offset % 7 >= len(pattern):
+                continue
+            made = self.make({"n": "normal", "s": "short"}[pattern[offset % 7]], history, today, taught, sounds_left=True)
+            for b in made:
+                if b["kind"] == "teach":
+                    plan.introduce(self.state, b["item"][0], today)
+            for name in plan.to_recall(self.state, today, 2):
+                plan.attempt(self.state, name, "pass", today)
+            history.append({"date": today.isoformat(), "length": {"n": "normal", "s": "short"}[pattern[offset % 7]], "blocks": made})
+        return history
+
+    def test_sheets_sounds_and_sentences_share_the_week(self):
+        history = self.run_weeks("nnnnn")
+        for week in range(6):
+            kinds = [b["kind"] for s in history[5 * week:5 * week + 5] for b in s["blocks"]]
+            self.assertEqual(kinds.count("sheet"), 3)
+            self.assertEqual((kinds.count("sounds"), kinds.count("listening") + kinds.count("speaking")), (1, 1))
+
+    def test_after_the_first_three_at_most_two_new_points_a_week(self):
+        history = self.run_weeks("nnnnn")
+        new = [sum(b["kind"] == "teach" for s in history[5 * w:5 * w + 5] for b in s["blocks"]) for w in range(6)]
+        self.assertEqual(new[0], 3)
+        self.assertLessEqual(max(new[1:]), 2)
+        self.assertGreater(len(self.state["points"]), 8)
+
+    def test_a_run_of_busy_days_still_meets_some_grammar(self):
+        history = self.run_weeks("sssss")
+        self.assertTrue(all(sum(b["minutes"] for b in s["blocks"]) == 15 for s in history))
+        self.assertGreaterEqual(len(self.state["points"]), 5)
+
+    def test_what_was_known_before_does_not_use_up_the_week(self):
+        for name in ("a", "b", "c", "d"):
+            plan.introduce(self.state, name, START, known=True)
+        self.assertEqual(self.make("normal")[3]["kind"], "teach")
+
+    def test_after_a_break_nothing_new_is_taught(self):
+        for length in plan.LENGTHS:
+            kinds = {b["kind"] for b in self.make(length, returning=True)}
+            self.assertFalse(kinds & {"words", "teach"}, kinds)
+
+    def test_new_words_grow_only_while_reviews_stay_short(self):
+        def words(offset, minutes=5, spent=8, **options):
+            return plan.new_words({**self.state, **options.pop("state", {})}, [study(offset - 1, ("reviews", None, spent))],
+                                  day(offset), minutes, **options)
+        self.assertEqual([words(3), words(13), words(14), words(20, spent=15)], [5, 5, 7, 5])
+        self.assertEqual([words(20, minutes=2), words(20, minutes=0), words(20, due=60), words(20, state={"returning": True})],
+                         [2, 0, 0, 0])
+
+    def test_the_check_needs_both_numbers_or_six_weeks(self):
+        for name in ("a", "b", "c"):
+            plan.introduce(self.state, name, START)
+        self.assertIsNone(plan.first_weeks_check(self.state, day(20), 150))
+        for name in ("a", "b", "c"):
+            plan.attempt(self.state, name, "pass", day(1))
+        self.assertEqual([plan.first_weeks_check(self.state, day(20), n) for n in (None, 99, 100)], [None, None, "ready"])
+        self.assertEqual(plan.first_weeks_check(self.state, day(42), None), "time")
+        plan.keep_first_weeks(self.state, day(42))
+        self.assertEqual([plan.first_weeks_check(self.state, day(n), 100) for n in (43, 49, 56)], [None, "ready", "time"])
+        self.state["first_weeks"]["ended"] = day(56).isoformat()
+        self.assertIsNone(plan.first_weeks_check(self.state, day(90), 500))
+
+
 class GrammarTests(unittest.TestCase):
     def setUp(self):
         self.state = {"points": {}}

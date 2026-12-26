@@ -19,6 +19,7 @@ One folder per language, named with its code (`ko`, `ja`, `es`, `pt-br`). The co
 - `code`, `name`, `native_name`, `locale` (`ko-KR`), `deck` (`Languages::Korean`)
 - `script`: a pattern that matches one letter of the script, such as `[가-힣]`. For the Latin script, also set `"latin_script": true`.
 - `romanization`: `"never"` makes the card checks refuse it.
+- `writing_boxes`: `true` prints a row of squares for single words on exercise sheets. It suits scripts written in blocks, such as Hangul, kana and Chinese characters. Without it there is a line.
 - `register`: the politeness levels and the default one. Leave it out if the language has none.
 - `focus`: the share of time per skill. It must add up to 1. Leave it out to use the defaults.
 - `voices`: `cards` and `training` voices. Look up the names in Azure's current list.

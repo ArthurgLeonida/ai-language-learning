@@ -186,6 +186,29 @@ class AnkiTests(unittest.TestCase):
         self.run_tool("push")
         self.assertIn("nothing on its front", self.add(card("tres", source="other:3", context="los tres")))
 
+    def test_words_can_be_seen_before_they_become_cards(self):
+        core = [{"key": f"xx:{w}", "word": w, "meaning": f"meaning {w}", "example": f"{w} aquí", "example_meaning": w}
+                for w in ("uno", "dos", "", "tres", "cuatro")]
+        with mock.patch.object(anki, "core_cards", lambda pack: core):
+            shown = self.run_tool("next", "--count", "3")
+            self.assertFalse((self.root / "learner/xx/cards.json").exists())
+            self.assertIn("tres = meaning tres", shown)      # a word that cannot be a card does not take a place
+            self.assertIn("core --count 3", shown)
+            self.assertNotIn("cuatro", shown)
+            self.assertIn("Queued 3 core words: uno, dos, tres.", self.run_tool("core", "--count", "3"))
+            self.assertIn("cuatro", self.run_tool("next"))
+        self.assertEqual([c["word"] for c in self.queue()], ["uno", "dos", "tres"])
+
+    def test_in_the_first_weeks_words_are_not_queued_in_bulk(self):
+        state = self.root / "learner/xx/state.json"
+        core = [{"key": f"xx:w{n}", "word": f"palabra{n}", "meaning": "word"} for n in "abcdefghijkl"]
+        with mock.patch.object(anki, "core_cards", lambda pack: core):
+            store.write_json(state, {"first_weeks": {"since": "2026-12-23", "look": "2027-02-03"}})
+            self.assertIn("taught before its card", self.run_tool("core", ok=False))
+            self.run_tool("core", "--count", "2")
+            store.write_json(state, {"first_weeks": {"since": "2026-12-23", "look": "2027-02-03", "ended": "2027-01-20"}})
+            self.assertIn("Queued 10 core words", self.run_tool("core"))
+
     def test_words_that_differ_only_in_capitals_are_two_cards(self):
         self.run_tool("setup")
         self.add(card("Morgen"), card("morgen"))

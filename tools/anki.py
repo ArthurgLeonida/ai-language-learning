@@ -7,6 +7,7 @@ depends on it.
 
     python tools/anki.py check
     python tools/anki.py setup                    create the deck, its settings and the card type
+    python tools/anki.py next [--count 5]         show the next core words, to teach them before Anki asks for them
     python tools/anki.py core [--count 100]       queue the next block of core words
     python tools/anki.py add --values             queue words from a lesson: {"cards": [{...}]}
     python tools/anki.py list [--all]             show what is waiting
@@ -39,9 +40,10 @@ import urllib.request
 from urllib.parse import urlsplit
 
 if __package__:
-    from . import packs, store
+    from . import packs, plan, store
 else:
     import packs
+    import plan
     import store
 
 URL = os.environ.get("ANKI_CONNECT_URL", "http://127.0.0.1:8765")
@@ -55,6 +57,7 @@ MINE, CORE = "1 My words", "2 Core words"   # Anki takes new cards deck by deck,
 NEW_PER_DAY = 7
 MAX_NEW_PER_DAY = 15
 MAX_PER_ADD = 5
+MAX_TAUGHT = 10          # core words at once in the first weeks, where each one is taught before its card
 EXTRA_SHARE = 0.30       # listening and typing cards, as a share of all words
 EXTRA_FREE = 6           # the first few are allowed before the share means anything
 HOLDING_DAYS = 4         # "known" for graded texts
@@ -189,6 +192,33 @@ def core_cards(pack):
     if pack.can("core_cards"):
         return pack.run("core_cards", pack.data)
     return store.read_json(pack.folder / "core.json", [])
+
+
+def next_core(pack, queue, count):
+    """The next core words that can become cards, and the reasons against others. The queue is not changed."""
+    have = {card["key"] for card in queue["cards"]} | set(queue.get("dropped", []))
+    trial, good, refused = {**queue, "cards": list(queue["cards"])}, [], []
+    for card in core_cards(pack):
+        if len(good) >= count:
+            break
+        if card["key"] in have:
+            continue
+        card = {**card, "from": "core", "added": dt.date.today().isoformat()}
+        if card.get("example") and not card.get("context") and any(c["word"] == card["word"] for c in trial["cards"]):
+            card["context"] = card["example"]
+        found = card_problems(card, pack, trial)
+        if found:
+            refused.append(f"{card['key']} {card.get('word')}: {'; '.join(found)}")
+        else:
+            trial["cards"].append(card)
+            good.append(card)
+    return good, refused
+
+
+def taught_lately(lang, today, days=7):
+    """Words that got a card in the last days, newest first. Read from the queue, so Anki may be closed."""
+    recent = [c for c in load(lang)["cards"] if 0 <= (today - dt.date.fromisoformat(c["added"])).days < days]
+    return [f"{c['word']} = {c['meaning']}" for c in sorted(recent, key=lambda c: c["added"], reverse=True)]
 
 
 # -------------------------------------------------------------------- Anki
@@ -353,6 +383,7 @@ def snapshot(lang):
     known = count(f"{words} prop:ivl>={MATURE_DAYS}")
     return {
         "reachable": True, "due": count(f"{deck} is:due"), "known": known, "unseen": unseen,
+        "holding": count(f"{words} prop:ivl>={HOLDING_DAYS}"),
         "learning": total - unseen - known,
         "waiting_to_send": sum(is_waiting(c) for c in load(lang)["cards"]),
         "new_per_day": anki("getDeckConfig", timeout=5, deck=pack.info["deck"])["new"]["perDay"],
@@ -428,25 +459,36 @@ def cmd_requeue(args, pack):
           + (f" and {len(gone) - 20} more." if len(gone) > 20 else "."))
 
 
+def cmd_next(args, pack):
+    """Show words before they become cards. core with the same count then queues exactly these."""
+    good, refused = next_core(pack, load(pack.lang), args.count)
+    for card in good:
+        spoken = card.get("pronunciation")
+        print(f"{card['word']}" + (f" [{spoken}]" if spoken and spoken != card["word"] else "")
+              + f" = {card['meaning']}  ({card['key']})")
+        if card.get("example"):
+            print(f"  {card['example']} = {card['example_meaning']}")
+        if card.get("note"):
+            print(f"  note: {card['note']}")
+    print(f"Teach these, then run: python tools/anki.py core --count {len(good)}" if good else "No more core words are left.")
+    for line in refused:
+        print(f"refused: {line}")
+
+
 def cmd_core(args, pack):
+    state = store.read_json(store.learner_dir(pack.lang) / "state.json", {})
+    if plan.in_first_weeks(state) and args.count > MAX_TAUGHT:
+        store.fail(f"in the first weeks every word is taught before its card, so queue at most {MAX_TAUGHT} at once: "
+                   "show them with next, teach them, then run core with the same --count")
     with store.lock(pack.lang):
         queue = load(pack.lang)
-        have = {card["key"] for card in queue["cards"]} | set(queue.get("dropped", []))
-        fresh = [dict(card) for card in core_cards(pack) if card["key"] not in have][:args.count]
-        added, refused = [], []
-        for card in fresh:
-            card.update({"from": "core", "added": dt.date.today().isoformat()})
-            if card.get("example") and not card.get("context") and any(c["word"] == card["word"] for c in queue["cards"]):
-                card["context"] = card["example"]
-            found = card_problems(card, pack, queue)
-            if found:
-                refused.append(f"{card['key']} {card.get('word')}: {'; '.join(found)}")
-            else:
-                queue["cards"].append(card)
-                added.append(card)
-                _tell_twins_apart(queue, card)
+        added, refused = next_core(pack, queue, args.count)
+        for card in added:
+            queue["cards"].append(card)
+            _tell_twins_apart(queue, card)
         save(pack.lang, queue)
-    print(f"Queued {len(added)} core words." + (" No more core words are left." if not fresh else ""))
+    print(f"Queued {len(added)} core words" + (": " + ", ".join(card["word"] for card in added) if 0 < len(added) <= MAX_TAUGHT else "")
+          + "." + ("" if added or refused else " No more core words are left."))
     for line in refused:
         print(f"refused: {line}")
 
@@ -721,7 +763,7 @@ def main(argv=None):
     store.utf8()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name, run in (("check", cmd_check), ("setup", cmd_setup), ("core", cmd_core), ("add", cmd_add),
+    for name, run in (("check", cmd_check), ("setup", cmd_setup), ("next", cmd_next), ("core", cmd_core), ("add", cmd_add),
                       ("list", cmd_list), ("drop", cmd_drop), ("push", cmd_push), ("requeue", cmd_requeue), ("sound", cmd_sound),
                       ("update", cmd_update), ("new-per-day", cmd_new_per_day), ("known", cmd_known), ("sync", cmd_sync)):
         sub = commands.add_parser(name)
@@ -729,8 +771,8 @@ def main(argv=None):
         sub.set_defaults(run=run)
         if name == "sync":
             sub.add_argument("--allow", choices=("yes", "no"))
-        if name == "core":
-            sub.add_argument("--count", type=int, default=100)
+        if name in ("next", "core"):
+            sub.add_argument("--count", type=int, default=5 if name == "next" else 100)
         if name in ("add", "update"):
             sub.add_argument("--values", action="store_true", help="read learner/<lang>/input.json")
             sub.add_argument("--input", default="", help="read another JSON file instead")

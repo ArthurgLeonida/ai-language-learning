@@ -6,9 +6,13 @@ Arguments: `month` for the longer look, or a language code. With a language code
 2. Tell the learner, in this order and in a few lines: active days, what they can do now that they could not before, and the next step. Name one weak spot only if there is something to do about it today.
 3. Suggest one thing to do now: `tutor study`, `tutor sounds` or `tutor talk`.
 
+In the first weeks, name the words that hold and the patterns that were right later. They say more than anything else at this stage.
+
 Do not show hours or the forecast here. Do not compare with other learners.
 
 ## The monthly look
+
+In the first weeks there is no can-do task. Their own check is in **The first weeks** in `tutor/method.md`. The steps below start after them.
 
 When the learner asks for `month`, or `can_do_check_due` came up in a session:
 

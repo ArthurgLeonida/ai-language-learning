@@ -1,6 +1,6 @@
 # Language tutor
 
-Learn a language by talking with Claude Code or Codex. The tutor plans short sessions, makes you speak and write first, and checks what it teaches against a real dictionary. Anki schedules the words. A page on your own computer trains your ear and lets you compare your voice with a native speaker's.
+Learn a language by talking with Claude Code or Codex. The tutor plans short sessions, teaches new things first, asks for them from memory later, and checks what it teaches against a real dictionary. Anki schedules the words. A page on your own computer trains your ear and lets you compare your voice with a native speaker's.
 
 Korean is ready. [Other languages](languages/README.md) need a pack, and the tutor can build one with you.
 
@@ -26,8 +26,9 @@ Use one assistant at a time. Both read the same files, so a session you pause in
 
 ## How it teaches
 
-- **You try first.** Then comes a signal, a hint, and only then the answer. You get three corrections at most, each marked *certain*, *likely* or *ask a native speaker*.
-- **A session has a fixed shape:** Anki, a short recall, one focus, a small real task, a close. The focus goes to what you practised least.
+- **New things are taught, old things are asked for.** Nobody has to guess a new word. What you were taught before you try from memory: then comes a signal, a hint, and only then the answer. You get three corrections at most, each marked *certain*, *likely* or *ask a native speaker*.
+- **Beginners start with words.** The first weeks are 30 minutes on a normal day and 15 on a busy one: a few new words, explained before Anki asks for them, one pattern to use them in, and a sheet to fill in by hand. You need no foreign keyboard. This ends when you can do a small task alone, not on a fixed date.
+- **After that a session has a fixed shape:** Anki, a short recall, one focus, a small real task, a close. The focus goes to what you practised least.
 - **A grammar point counts as learned** when you use it by yourself, a week or more later.
 - **Missed days are fine.** After a break the reviews come first and nothing new is added until they are clear.
 - **You decide the pace.** The tutor asks every two weeks whether you have more time. It never adds time by itself.
@@ -64,6 +65,16 @@ Only the clip you score is sent. Microsoft states that it [does not keep audio](
 - On a phone or tablet, use AnkiDroid with the same AnkiWeb account. Turn on automatic sync there. It is off by default. Syncing uploads your Anki collection to that account. If you review only on this computer, you do not need it. Setup asks you, and the tutor keeps to your answer. Anki itself also syncs when it opens and closes if it is logged in. That is a setting in Anki's preferences.
 - The tutor tells you when a handwritten page is worth it, and what to call it: `2026-12-23 은/는`. Any notes app will do. You can send a photo to have your spelling checked.
 
+### Exercise sheets
+
+Three times a week in the first weeks, and later when you ask for one, the tutor makes a one-page PDF. Edge or Chrome prints it in the background. It lies in `learner/<language>/sheets/`.
+
+1. Send the PDF to your tablet, in any way you like, and open it in an app that lets you write on it.
+2. Fill it in from memory, now or later the same day.
+3. Send it back as a PDF or a photo: attach it in the chat, or save it in the same folder and say so.
+
+The tutor first writes out what it read, so that its misreading never becomes your mistake.
+
 ## Codex and the network
 
 Codex blocks internet access for commands by default. On Windows (tested with version 0.180) it still reaches Anki on your own computer, so lessons and cards work. What does not work is downloading recordings and dictionary files, and Azure. To allow the internet for one session:
@@ -78,7 +89,7 @@ This opens the internet for every command in that session. On macOS or Linux, Co
 
 `learner/` holds your progress and `data/` holds downloads. Git ignores both, so make your own backup of `learner/`. The practice page answers only to this computer. What leaves your computer:
 
-- What you write to your assistant.
+- What you write to your assistant, and the sheets and photos you send it.
 - If you sync Anki: your whole collection, to your own private AnkiWeb account. That includes the cards made here, the sentences on them and their recordings.
 - If you add an Azure key: the words, sentences and clips that go to Azure.
 

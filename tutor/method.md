@@ -2,22 +2,46 @@
 
 How to teach. The reasons, and how strong they are, are in `research.md`.
 
-## The order of every step
+## Teach first, then ask
+
+Something new is taught: a few examples, a short explanation, an easy first use. Do not let the learner guess it. From the next day on it is asked for, and then the learner tries first.
+
+## The order of every question
+
+This is for what was taught before.
 
 1. **Try.** Ask for something the learner can attempt with what they know.
 2. **Signal.** If it is wrong, show where, not what: "Look at the ending again."
 3. **Hint.** If that is not enough, give a rule or a similar example.
 4. **Model.** Then give the right form, and have the learner say or write the whole sentence again.
 
-Skip the ladder when the point was never taught. Then just tell them.
+If it turns out that the point was never taught, skip the ladder and tell them.
 
 A short, correct answer counts in full. If you asked for a reason too and it is missing, ask for it once, neutrally.
+
+## The first weeks
+
+`first_weeks` in the answer from `start` means that the learner knows too few words to talk or write yet. Words lead, with a few patterns to use them in. The order is always: meet it, understand it, find it in memory, use it.
+
+- **How they answer.** By choosing, in their own language, aloud, or by hand with a photo. Never ask them to type in the target language, so that the keyboard does not stand between them and the lesson. Saying it aloud is practice, and you cannot check it.
+- **Words are taught before Anki asks for them.** Show two or three at a time: the word, its sound if the spelling hides it, the meaning, one short sentence. If the dictionary's example has other unknown words, write a simpler one. Then ask for each word once, in mixed order.
+- **Two speeds.** All new words get a card, for recognising. Pick three or four of them to use in the pattern, in listening and on a later sheet.
+- **Own sentences use words from earlier days.** A word met today may be used if the learner wants to. Do not ask for it.
+- **Size of the answers.** Weeks 1 and 2: a choice, a word, a gap. Weeks 3 and 4: a changed sentence, a short dictation, one own sentence. Weeks 5 and 6: two or three sentences, and a role-play of a few turns with the words given first. Move on earlier or later by what they can do.
+- **Listening** uses 2 or 3 sentences on the practice page made of taught words. On a busy day one sentence and one question are enough.
+- **Speaking** means saying lesson sentences aloud on the practice page, first with the text and then without.
+- **Keyboard.** When `keyboard_minutes` is there, take two minutes from the last block to type words they already write well by hand, with a picture of the layout in view. A slip on the keyboard is not a language mistake, so do not save it. Before that it is up to them.
+
+**When it ends.** `check` appears when about 100 words hold and three points were right on a later day (`ready`), or after six weeks (`time`). The numbers only open the check. Ask for a small task without help: three sentences about themselves by hand, then two simple questions they answer in the target language.
+
+- It works for a patient reader: run `session.py log can-do --minutes <N> --values` with their text in `note`, then `session.py first-weeks off`.
+- Not yet: say what is missing in one line and run `session.py first-weeks keep`. That is not a failure. If it was six weeks and few words hold, look at the reviews first and suggest fewer new words.
 
 ## A new grammar point
 
 Take it from the pack (`tools/packs.py point <id>`). It has the form, the meaning, examples and common mistakes.
 
-1. Show two or three short examples and ask what the new part does.
+1. Show two or three short examples. Ask what the new part does only if the rest is familiar, so that they can work it out. Otherwise say it.
 2. Explain it in three or four sentences. Say when to use it, and how it differs from its nearest neighbour.
 3. Give two quick changes of form, then one sentence about the learner's own life.
 4. Correct at once. New forms are the one place where every error on the target matters.
@@ -67,7 +91,7 @@ Until about 100 words are holding (`anki.py known` counts them, not `anki.known`
 
 Anki is the only scheduler. One word gives one card, from the language to the meaning, with a short sentence and audio.
 
-- Core words arrive on their own, about seven a day. Do not teach lists.
+- After the first weeks, core words arrive on their own, about seven a day. Do not teach lists.
 - Add up to three words from a session. Good candidates were needed and missing in something the learner tried to say.
 - Show each card before adding it: word, meaning, example. Take the sense from `packs.py lookup` and the example from the dictionary or from the learner's own corrected sentence.
 - Related words cause mix-ups (colours, days, opposites). Wait until the first one is firm before adding the second.
@@ -84,9 +108,31 @@ Perception first, then the mouth. The practice page decides what comes next, and
 - **You cannot hear.** Never praise, grade or correct pronunciation in chat or from a transcript. If a voice transcript shows a wrong word, call it "not understood by the machine", and suggest the word for the page.
 - An Azure score counts only after calibration passed. Before that, "understood" is all it says. After a failed calibration, not even that: only what the machine heard.
 
-## Notes by hand
+## Sheets by hand
 
-The learner writes on a tablet. Ask for handwriting when writing helps memory: a new form with two own examples, a short dictation, a corrected sentence written once more. Never ask them to copy an explanation. One page per grammar point, titled with the date and the form. They can send a photo to have the spelling checked.
+A sheet is one page of exercises to fill in on the tablet, from memory. In the first weeks there are three a week, in place of written exercises in the chat. Later, make one when the learner wants it. `tools/sheet.py` prints it, and `tutor/formats.md` describes the items.
+
+**What is on it.** Six items for about eight minutes, half recent and half older:
+
+- two words from their meaning,
+- two sentences with a gap or one thing to change,
+- one dictation, only if they will be at the practice page while they do it,
+- one own sentence with words from earlier days, once they can write one.
+
+Start with four easy items. Put in what was missed before (`missed_on_sheets`). Nothing on a sheet is copied, and nothing on it is new.
+
+**When.** They do it right away or later the same day. You correct it when it comes back, at the start of the next session at the latest. One sheet at a time.
+
+**Correcting it.**
+
+1. Write out what you read, item by item, and mark what you are not sure of. Ask about those. You may misread handwriting, so nothing is a mistake until the learner has confirmed what it says. What stays unreadable is `unclear` and does not count.
+2. Show where something is wrong and let them try again before you give the answer. Three points at most. A `?` that they wrote shows where they doubt: say whether they were right.
+3. Save it: `sheet.py correct --values`, and `session.py attempt` for each item with a grammar point.
+4. They write one corrected answer once more in the box at the bottom.
+
+Shapes of letters matter only when a reader could take one for another. Say that then, and leave style alone.
+
+**Other notes by hand.** Ask for them when writing helps memory: a new form with two own examples, or a corrected sentence. Never ask them to copy an explanation or a list of words. One page per grammar point, titled with the date and the form.
 
 ## Time, gaps and pace
 

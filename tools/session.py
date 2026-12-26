@@ -15,6 +15,7 @@ paused in one can go on in the other.
     python tools/session.py error --values                {"wrote", "better", "why", "sure", "point"}
     python tools/session.py fixed <error-number>
     python tools/session.py pace yes|no|raise|lower
+    python tools/session.py first-weeks on|keep|off       a beginner's first weeks: start, go on after a check, end
     python tools/session.py plan --values                 change goal, targets, periods or pace_question
     python tools/session.py dates [--checked --values]    {"changes": [{"id", "date", "what", ...}]}
     python tools/session.py progress [--month]
@@ -39,6 +40,7 @@ STATUSES = ("official", "provisional", "expected")
 OPEN_ERRORS_SHOWN = 2
 POINTS_SHOWN = 12
 PLAN = ("goal", "targets", "periods", "pace_question")
+LATELY_SHOWN = 25
 
 
 # -------------------------------------------------------------------- files
@@ -46,7 +48,8 @@ PLAN = ("goal", "targets", "periods", "pace_question")
 def files(lang):
     folder = store.learner_dir(lang)
     return {"state": folder / "state.json", "sessions": folder / "sessions.jsonl",
-            "errors": folder / "errors.json", "dates": folder / "dates.json", "sounds": folder / "sounds.jsonl"}
+            "errors": folder / "errors.json", "dates": folder / "dates.json", "sounds": folder / "sounds.jsonl",
+            "sheets": folder / "sheets.json"}
 
 
 def load(lang):
@@ -94,6 +97,50 @@ def sounds_next(lang, pack, today):
         import sounds
     results = store.read_lines(files(lang)["sounds"])
     return sounds.next_step(pack.sounds.get("sets", []), results, today.isoformat())[0] is not None
+
+
+def sheets_of(lang):
+    return store.read_json(files(lang)["sheets"], [])
+
+
+def open_sheet(sheets):
+    """The newest sheet that was given out and not corrected yet."""
+    return next((sheet for sheet in reversed(sheets) if sheet["status"] == "open"), None)
+
+
+def missed_on_sheets(sheets, count=5):
+    """Answers that were missed and not right on a later sheet, newest first. An unreadable answer is not a miss."""
+    missed = {}
+    for sheet in sheets:
+        for result in sheet.get("results", []):
+            item = sheet["items"][result["item"] - 1]
+            if item.get("answer") and result["result"] != "unclear":
+                missed.pop(item["answer"], None)
+                if result["result"] != "pass":
+                    missed[item["answer"]] = {"ask": item["ask"], "answer": item["answer"], "wrote": result.get("read", ""),
+                                              "date": sheet["date"]}
+    return list(missed.values())[::-1][:count]
+
+
+def first_weeks_view(lang, state, sessions, today, anki, resumed):
+    """What the tutor needs in a beginner's first weeks: how many words, and whether this phase may be over."""
+    if not plan.in_first_weeks(state):
+        return None
+    if __package__:
+        from . import anki as cards
+    else:
+        import anki as cards
+    days, current = plan.days_since(state["first_weeks"]["since"], today), state["open"]
+    to_come = {block["kind"]: block["minutes"] for block in current["blocks"] if not block["done"]}
+    words = 0 if anki.get("new_per_day") == 0 else \
+        plan.new_words(state, sessions, today, to_come.get("words", 0), anki.get("due"))
+    keyboard = days >= plan.KEYBOARD_AFTER and current["length"] != "short" and not state["returning"] \
+        and not any(block["kind"] == "sheet" for block in current["blocks"])
+    view = {"week": days // 7 + 1, "new_words": words, "keyboard_minutes": 2 if keyboard else None,
+            "words_holding": anki.get("holding"), "points_right_later": plan.solid_points(state),
+            "check": None if resumed or state["returning"] else plan.first_weeks_check(state, today, anki.get("holding")),
+            "words_taught_lately": cards.taught_lately(lang, today)[:LATELY_SHOWN]}
+    return {key: value for key, value in view.items() if value not in (None, [])}
 
 
 # ------------------------------------------------------------------ closing
@@ -173,7 +220,10 @@ def checked_plan(data):
 
 def cmd_init(args, lang, today):
     pack = packs.Pack(lang)
-    data = checked_plan(store.values(lang, args.input, PLAN))
+    data = checked_plan(store.values(lang, args.input, (*PLAN, "first_weeks")))
+    beginner = data.get("first_weeks", False)
+    if not isinstance(beginner, bool):
+        store.fail('"first_weeks" must be true or false')
     with store.lock(lang):
         if files(lang)["state"].exists():
             store.fail(f"{pack.name} is already set up; nothing was changed. To change the plan, use plan --values")
@@ -182,10 +232,13 @@ def cmd_init(args, lang, today):
             "goal": store.text(data, "goal"), "targets": data.get("targets", []), "periods": data.get("periods", []),
             "pace": plan.new_pace(today, data.get("pace_question")),
             "points": {}, "returning": False, "dates_checked": pack.exams.get("checked"), "can_do_checked": None,
+            **({"first_weeks": plan.new_first_weeks(today)} if beginner else {}),
         })
         store.used(lang, args.input)
-    print(f"{pack.name} is set up. Normal days are 30–45 minutes, busy days 15–20. "
-          f"The first pace check is on {plan.new_pace(today)['next_check']}.")
+    print(f"{pack.name} is set up. "
+          + ("The first weeks put words first: 30 minutes on normal days, 15 on busy ones. " if beginner else
+             "Normal days are 30–45 minutes, busy days 15–20. ")
+          + f"The first pace check is on {plan.new_pace(today)['next_check']}.")
 
 
 def cmd_plan(args, lang, today):
@@ -215,7 +268,7 @@ def cmd_start(args, lang, today):
             left_over = " ".join(filter(None, [old["note"], old["next"] and f"Next: {old['next']}"])) \
                 or old.get("left_over", "")   # two unfinished days in a row must not lose it
             close_open(lang, state, today, note=f"{left_over} (Not closed on the day; only finished blocks were kept.)".strip())
-        sessions = sessions_of(lang)
+        sessions, sheets = sessions_of(lang), sheets_of(lang)
         resumed = bool(state.get("open"))
         if not resumed:
             state["returning"] = plan.is_return(state, sessions, today, anki.get("due"))
@@ -223,7 +276,7 @@ def cmd_start(args, lang, today):
             state["open"] = {
                 "id": secrets.token_hex(4), "date": today.isoformat(), "length": length, "next": "", "note": "", "left_over": left_over,
                 "blocks": plan.blocks(length, state, sessions, pack.points, pack.focus, today,
-                                      state["returning"], training, args.minutes),
+                                      state["returning"], training, args.minutes, open_sheet(sheets) is not None),
             }
         elif args.minutes or args.length:      # back with less time than the plan needs
             state["open"]["blocks"] = plan.fit(state["open"]["blocks"], args.minutes or plan.LENGTHS[args.length][1])
@@ -247,7 +300,11 @@ def cmd_start(args, lang, today):
         "ask_pace": ask,
         "suggest_more_time_because": None if quiet else plan.room_to_grow(state["pace"], events, today),
         "check_dates_online": _older(state["dates_checked"], today, plan.DATES_EVERY) and bool(events),
-        "can_do_check_due": _can_do_due(state, today) and _can_do(pack, state) is not None,
+        # The first weeks have a check of their own.
+        "can_do_check_due": not plan.in_first_weeks(state) and _can_do_due(state, today) and _can_do(pack, state) is not None,
+        "first_weeks": first_weeks_view(lang, state, sessions, today, anki, resumed),
+        "sheet_to_correct": _sheet(open_sheet(sheets)),
+        "missed_on_sheets": missed_on_sheets(sheets),
         "coming_dates": [_event(event) for event in plan.upcoming(events, today)][:5],
         "recall_points": [{"id": name, "form": (pack.point(name) or {}).get("form", name),
                            "status": state["points"][name]["status"]} for name in recall],
@@ -258,6 +315,10 @@ def cmd_start(args, lang, today):
         "anki": anki,
     }
     store.show({key: value for key, value in view.items() if value not in (None, "", [], {}, False)})
+
+
+def _sheet(sheet):
+    return sheet and {key: sheet[key] for key in ("id", "date", "title")}
 
 
 def _older(checked, today, days):
@@ -433,6 +494,27 @@ def cmd_pace(args, lang, today):
           + (f"Next check on {pace['next_check']}." if pace["next_check"] else "No further check is planned."))
 
 
+def cmd_first_weeks(args, lang, today):
+    with store.lock(lang):
+        state = load(lang)
+        running = plan.in_first_weeks(state)
+        if args.answer == "on" and not running:
+            state["first_weeks"] = plan.new_first_weeks(today)
+        elif args.answer == "on":
+            store.fail("the first weeks are already running; to go on after a check, use keep")
+        elif not running:
+            store.fail("the first weeks are not running")
+        elif args.answer == "keep":
+            plan.keep_first_weeks(state, today)
+        else:
+            state["first_weeks"]["ended"] = today.isoformat()
+        save(lang, state)
+    print({"on": "From the next session, words come first: 30 minutes on normal days, 15 on busy ones.",
+           "keep": f"The first weeks go on. The next look is on {state['first_weeks'].get('look')} at the latest.",
+           "off": "The first weeks are over. The next session follows the normal plan. "
+                  "New words come by themselves again: python tools/anki.py core --count 50, then push."}[args.answer])
+
+
 def cmd_dates(args, lang, today):
     pack = packs.Pack(lang)
     if not args.checked:
@@ -514,9 +596,16 @@ def cmd_progress(args, lang, today):
     print(f"Open mistakes: {sum(not e.get('fixed') for e in errors)}")
     print("Last two weeks: " + (", ".join(f"{skill} {minutes} min" for skill, minutes in
                                           sorted(skills.items(), key=lambda kv: -kv[1])) or "no skill practice yet"))
+    if plan.in_first_weeks(state):
+        print(f"First weeks, since {state['first_weeks']['since']}: {anki.get('holding', '?')} of {plan.HOLDING_WORDS} words "
+              f"holding, {plan.solid_points(state)} of {plan.SOLID_POINTS} grammar points right on a later day")
+    missed = missed_on_sheets(sheets_of(lang))
+    if missed:
+        print("Missed on sheets: " + ", ".join(item["answer"] for item in missed))
     pace = state["pace"]
     low, high = plan.LENGTHS[pace["normal"]]
-    print(f"Pace: {low}–{high} minutes on normal days"
+    usual = plan.FIRST_WEEKS[pace["normal"]] if plan.in_first_weeks(state) else f"{low}–{high}"
+    print(f"Pace: {usual} minutes on normal days"
           + (f", next check {pace['next_check']}" if pace["next_check"] else ""))
     fresh = plan.next_point(pack.points, state)
     if fresh:
@@ -588,6 +677,7 @@ def build_parser():
     add("error", cmd_error, True)
     add("fixed", cmd_fixed).add_argument("number", type=int)
     add("pace", cmd_pace).add_argument("answer", choices=("yes", "no", "raise", "lower"))
+    add("first-weeks", cmd_first_weeks).add_argument("answer", choices=("on", "keep", "off"))
     add("plan", cmd_plan, True)
     add("dates", cmd_dates).add_argument("--checked", action="store_true")
     add("progress", cmd_progress).add_argument("--month", action="store_true")

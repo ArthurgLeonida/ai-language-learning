@@ -92,6 +92,8 @@ def problems(pack):
         re.compile(info.get("script", ""))
     except re.error as error:
         found.append(f'"script" is not a valid pattern: {error}')
+    if not isinstance(info.get("writing_boxes", False), bool):
+        found.append('"writing_boxes" must be true or false')
     unknown = set(info.get("focus", {})) - set(SKILLS)
     if unknown:
         found.append(f"unknown skills in focus: {', '.join(sorted(unknown))}")

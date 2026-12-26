@@ -26,6 +26,7 @@ def git(*args, paths=()):
 class PrivacyTests(unittest.TestCase):
     def test_study_data_keys_and_downloads_are_ignored(self):
         private = {"learner/ko/profile.md", "learner/ko/state.json", "learner/ko/input.json", "learner/ko/sounds.jsonl",
+                   "learner/ko/sheets.json", "learner/ko/sheets/2026-12-26.pdf", "learner/ko/sheets/photo.jpg",
                    "data/ko/krdict.sqlite", "data/ko/audio/speech/a.mp3", "data/azure-use.json", ".env", ".env.local",
                    "recording.wav", "export.apkg", ".claude/settings.local.json", ".codex/config.toml", "key.pem"}
         public = PUBLIC | {".env.example", ".claude/settings.json", ".claude/skills/study/SKILL.md",
@@ -84,7 +85,7 @@ class AssistantTests(unittest.TestCase):
         text = "\n".join(p.read_text(encoding="utf-8") for p in
                          [REPO / "README.md", REPO / "AGENTS.md", *(REPO / "tutor").rglob("*.md"),
                           *REPO.glob("*/README.md")])
-        named = set(re.findall(r"\b(session|anki|audio|packs)\.py ([a-z][a-z-]+)", text))
+        named = set(re.findall(r"\b(session|anki|audio|packs|sheet)\.py ([a-z][a-z-]+)", text))
         self.assertGreater(len(named), 20)
         helps = {}
         for tool, command in named:

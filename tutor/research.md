@@ -1,6 +1,6 @@
 # Why the tutor works this way
 
-Each rule has a source and a strength. Checked in December 2026 by one search and a second, separate check of every claim. Corrections from the second check are included.
+Each rule has a source and a strength. Checked in December 2026 by one search and a second, separate check of every claim. Corrections from the second check are included. **The first weeks** came later, on 26 December 2026: Claude and GPT each made a plan alone, then settled the differences. For that part the study of Lu et al. was read in full, the others only as abstracts.
 
 - **Strong**: a meta-analysis, or several studies that agree.
 - **Some**: one or two studies, or studies of other learners than ours.
@@ -21,6 +21,24 @@ Each rule has a source and a strength. Checked in December 2026 by one search an
 | One card per word, 7 new words a day | Three cards per word would triple the reviews. Seven a day means roughly 50 reviews a day, 8–12 minutes | Judgement |
 | No romanization | It did not help beginners' word learning in Japanese ([Okuyama 2007](https://doi.org/10.1558/cj.v24i2.355-379)), and it hides Korean sounds | Some |
 
+## The first weeks
+
+None of these studies is about Korean, and nobody has tested the whole plan. The studies support the principles. The minutes, the word counts and the end of the phase are ours.
+
+| Rule here | Reason | Strength |
+|---|---|---|
+| Teach a new word, do not let the learner guess it | Guessing the meaning of a foreign word first led to worse recall later than reading it, even after more study. It did help in recognising the answer ([Butowska et al. 2022](https://doi.org/10.3758/s13421-021-01254-2)) | Some |
+| Much help at the start, less later | Beginners in a subject learned more with much help (d = 0.51), advanced learners with little (d = 0.43). 60 studies over many subjects ([Tetzlaff et al. 2025](https://doi.org/10.1016/j.learninstruc.2025.102142)) | Strong, but not about languages only |
+| No own sentences with words met today | Writing new words in sentences clearly hurt learning their form ([Barcroft 2004](https://doi.org/10.1191/0267658304sr233oa)). At equal time, reading three sentences beat writing one. With all the time it needed, writing won ([Webb 2005](https://doi.org/10.1017/S0272263105050023)). The line between today and tomorrow is ours | Some |
+| No copying of words | Words that were copied were learned less well than words that were only looked at ([Barcroft 2006](https://doi.org/10.1191/0267658306sr276oa)) | Some |
+| Handwriting for writing, not as a way to learn more words | 13 minutes on Chinese words: a third of the time spent on handwriting meant fewer words recognised (41% against 47%) and more written by hand (39% against 31%, p = .056). After a week neither difference was significant ([Lu et al. 2019](https://doi.org/10.1177/2332858419890326)). An alphabet the learner can read should cost less | Some |
+| A tablet is fine | Test scores were the same after digital pen, ink pen and keyboard ([Ihara et al. 2021](https://doi.org/10.3389/fnhum.2021.679191)). In a small study, meanings of kanji stayed a little better after paper ([Lee 2021](https://doi.org/10.29140/tltl.v3n2.575)) | Some |
+| Correcting a sheet later is fine | Feedback after each word or after the whole set made little difference up to four weeks later ([Nakata 2015](https://doi.org/10.1177/1362168814541721)). It did not test a wait until the next day | Some |
+| Words first, but with patterns and listening from day one | Words need a sentence to be of use. The learner asked for more words, and grammar took 45% of the time before | Judgement |
+| 5 new words a session, later 7, and 2 on a busy day. Three sheets a week, six items | Reviews should stay under 12 minutes | Judgement |
+| Keyboard after four weeks | It blocks nothing before that, and the exam this learner can reach is on paper | Judgement |
+| The phase ends with a task done alone | Recognising 100 words does not show that they can be used | Judgement |
+
 ## Grammar, correction and practice
 
 | Rule here | Reason | Strength |
@@ -31,7 +49,7 @@ Each rule has a source and a strength. Checked in December 2026 by one search an
 | Signal and hint before the answer | Correction helps and lasts ([Li 2010](https://doi.org/10.1111/j.1467-9922.2010.00561.x)). Prompts beat recasts in class ([Lyster & Saito 2010](https://doi.org/10.1017/s0272263109990520)). Recasts are still fine in conversation | Strong |
 | Correct new forms at once | Early feedback on a new form beat late feedback ([2020](https://doi.org/10.1017/s0272263120000388)) | Some |
 | At most three points | Models overcorrect learners' texts ([Lancaster](https://cass.lancs.ac.uk/when-less-is-more-ai-feedback-for-language-learners/)). The number three is ours | Judgement |
-| Attempt first, no full answers | Students with plain AI help did 48% better in practice and 17% worse without it. A tutor that held answers back removed most of the harm ([Bastani et al. 2025](https://doi.org/10.1073/pnas.2422633122)). That was mathematics, not languages | Some |
+| For what was taught: attempt first, no full answers | Students with plain AI help did 48% better in practice and 17% worse without it. A tutor that held answers back removed most of the harm ([Bastani et al. 2025](https://doi.org/10.1073/pnas.2422633122)). That was mathematics, not languages | Some |
 | Tasks with a goal | Goal-based dialogue systems: 1.04; reactive ones: 0.43 ([Hou & Min 2025](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/31847710516602398819C5E594038E7B/S0958344025100268a.pdf)) | Some |
 | Voice as well as typed chat | The same review found 0.36 for voice, 0.93 for voice plus text. Text alone was 0.07, from only two studies, so that is unknown rather than useless | Some |
 | Reading at 95–98% known words, listening at 90–95% | Comfortable reading needs 95–98%. Many listeners managed at 90% ([van Zeeland & Schmitt 2013](https://doi.org/10.1093/applin/ams074)) | Strong |
