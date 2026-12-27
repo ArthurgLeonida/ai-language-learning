@@ -132,7 +132,7 @@ Start with four easy items. Put in what was missed before (`missed_on_sheets`). 
 
 Shapes of letters matter only when a reader could take one for another. Say that then, and leave style alone.
 
-**Other notes by hand.** Ask for them when writing helps memory: a new form with two own examples, or a corrected sentence. Never ask them to copy an explanation or a list of words. One page per grammar point, titled with the date and the form.
+**Other writing by hand.** You supply every question, and the learner writes only what helps them learn. In recall and corrections that is the number and the answer, on any page they have open: no title, and no question copied. Ask for a page to keep only when writing helps memory: a new form with two own examples, once the learner can write them. Never ask them to copy an explanation or a list of words. One page per grammar point, titled with the date and the form.
 
 ## Time, gaps and pace
 
