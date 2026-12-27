@@ -6,7 +6,8 @@ come from studies and which are rules of thumb.
 
 import datetime as dt
 
-LENGTHS = {"short": (15, 20), "normal": (30, 45), "long": (45, 60)}
+LENGTHS = {"short": (15, 20), "normal": (30, 45), "long": (45, 60), "full": (90, 120)}
+FULL_FROM = 75          # minutes; from here on a day has room for every skill
 
 # Pace
 CHECK_DAYS = 14
@@ -15,7 +16,10 @@ KEEP_QUESTION = "The two-week trial of 45–60 minutes is over. Do you want to k
 
 # Coming back after missed days
 GAP_DAYS = 4            # three or more days without a session
-BACKLOG_ENTER = 100     # due reviews that also trigger the light mode
+PACE = 7                # new words a day, when nobody knows the learner's own number
+LATE_FOR_EACH_NEW = 10  # reviews left over from earlier days that also start the light mode, for each new word a day.
+LATE_LEAST = 50         #   One new word a day means about seven reviews a day later on, so this is a day and a half.
+BACKLOG_MOST = 300      # and in any case with so many due, because Anki shows no more in a day
 BACKLOG_LEAVE = 25
 
 # Balance
@@ -35,9 +39,9 @@ LEAST = {"reviews": 8, "recall": 2, "words": 2, "sheet": 6, "sounds": 8, "task":
 LEAST_FOCUS = 8
 
 # The first weeks of a beginner ("The first weeks" in tutor/method.md): words lead, with a few patterns to use them in.
-FIRST_WEEKS = {"short": 15, "normal": 30, "long": 48}   # minutes
+FIRST_WEEKS = {"short": 15, "normal": 30, "long": 48, "full": 90}   # minutes
 MOST = {"recall": 5, "reviews": 15, "words": 8, "teach": 14, "practise": 14}   # more time goes into these first weeks blocks
-MOST_OTHERS = 10
+MOST_OTHERS, MOST_OTHERS_FULL = 10, 16
 WHOLE_PLAN = 26            # with fewer minutes than this it is a busy day
 LONG_PLAN = 43
 NEW_POINTS_A_WEEK = 2      # once the first points were taught
@@ -46,8 +50,11 @@ SHEETS_PER_WEEK = 3
 SHEET_DAYS_APART = 2
 WORDS_BUSY, WORDS_START, WORDS_LATER = 2, 5, 7   # new words in a session
 WORDS_START_DAYS = 14
-REVIEWS_TOO_LONG = 12      # minutes on average; new words stay at the lower number
-REVIEWS_FIRST = 60         # due reviews that leave no room for new words
+REVIEWS_TOO_LONG = 12      # minutes on average, or a third of the lesson if that is more; new words stay at the lower number
+REVIEWS_FIRST = 60         # due reviews that leave no room for new words, or ten for each new word a day if that is more
+MORE_WORDS = 5             # on top in one day, in one go or two, when the learner asks for more and still knows today's words
+MORE_MISSED = 1            # so many of today's words may be missed before that
+MORE_QUEUE_DAYS = 2        # and so many days of unseen cards may wait after it
 HOLDING_WORDS = 100        # the first weeks can end when this many words hold ...
 SOLID_POINTS = 3           # ... and this many points were right without help on a later day
 FIRST_WEEKS_LOOK = 42      # look at it after this many days in any case
@@ -100,10 +107,16 @@ def answer_pace(pace, answer, today):
 def pick_length(pace, asked=None, minutes=None):
     """Turn what the learner said into a length. "normal" means whatever their normal day is now."""
     if minutes is not None:
-        return "short" if minutes < LENGTHS["normal"][0] else "normal" if minutes <= 45 else "long"
+        return ("short" if minutes < LENGTHS["normal"][0] else "normal" if minutes <= 45
+                else "long" if minutes < FULL_FROM else "full")
     if asked in (None, "normal"):
         return pace["normal"]
     return asked
+
+
+def usual_minutes(state, length):
+    """The least and the most minutes of a length for this learner. A beginner's days are planned to the minute."""
+    return (FIRST_WEEKS[length],) * 2 if in_first_weeks(state) else LENGTHS[length]
 
 
 # ------------------------------------------------------------------ history
@@ -131,15 +144,26 @@ def gap(sessions, today):
     return days_since(last, today)
 
 
-def is_return(state, sessions, today, due=None):
+def is_backlog(due, late=None, per_day=None):
+    """Have reviews piled up? What is due today says little: at 15 new words a day, 100 is an ordinary day.
+
+    What is left from earlier days says it. Without that number, everything due counts as late.
+    """
+    if due is None:
+        return False
+    late = due if late is None else late
+    return due >= BACKLOG_MOST or late >= max(LATE_LEAST, LATE_FOR_EACH_NEW * (per_day or PACE))
+
+
+def is_return(state, sessions, today, due=None, late=None, per_day=None):
     """Light mode after a break: no new cards and no new grammar until the reviews are clear."""
     # Time on the practice page or a talk earlier today does not end a break.
     missed = gap([s for s in sessions if s.get("kind", "study") == "study" or s["date"] != today.isoformat()], today)
     if missed is not None and missed >= GAP_DAYS:
         return True
     if state.get("returning"):
-        return due is None or due > BACKLOG_LEAVE
-    return due is not None and due >= BACKLOG_ENTER
+        return due is None or due >= BACKLOG_MOST or (due if late is None else late) > BACKLOG_LEAVE
+    return is_backlog(due, late, per_day)
 
 
 # ------------------------------------------------------------------ grammar
@@ -160,6 +184,11 @@ def next_point(points, state):
             if all(point_state(state, needed)["status"] != "new" for needed in point.get("needs", [])):
                 return point
     return None
+
+
+def grammar_today(state, today):
+    """Was a new point taught today already? A second session practises it and does not add another one."""
+    return any(p["introduced"] == today.isoformat() and not p.get("known") for p in state["points"].values())
 
 
 def introduce(state, point_id, today, known=False):
@@ -268,6 +297,20 @@ def fit(made, minutes):
     return [block for block in made if block["done"]] + still
 
 
+def lighten(made, light):
+    """A paused session whose reviews piled up meanwhile: what was done stays, the rest comes from the light plan.
+
+    The reviews come again even when they were done before, because the ones that wait now are others.
+    """
+    done = [block for block in made if block["done"]]
+    return done + [block for block in light if block["kind"] == "reviews" or block["kind"] not in {b["kind"] for b in done}]
+
+
+def room_for_check(made):
+    """Is there a block that a check may replace? Reviews, recall and new words are never given up for one."""
+    return any(not block["done"] and block["kind"] not in ("reviews", "recall", "words", "close") for block in made)
+
+
 def block(kind, minutes, skill=None, item=None):
     made = {"kind": kind, "minutes": minutes, "done": False}
     if skill:
@@ -293,7 +336,7 @@ def _blocks(length, state, sessions, points, shares, today, returning, sounds_le
         skill = "grammar" if early else least_practised(sessions, today, shares)
         if skill != "grammar":
             return block(skill, minutes, skill)
-        fresh = next_point(points, state)
+        fresh = None if grammar_today(state, today) else next_point(points, state)
         if len(weak) >= MAX_FRAGILE_POINTS or fresh is None:
             older = weak[:2] or to_recall(state, today, 2)
             return block("practise", minutes, "grammar", older) if older else block(speak, minutes, speak)
@@ -309,6 +352,11 @@ def _blocks(length, state, sessions, points, shares, today, returning, sounds_le
         other = least_practised(sessions, today, shares, leave_out=("grammar", first.get("skill")))
         middle = block("sounds", 10) if train else block("task", 9, other)
         return [block("reviews", 11), block("recall", 3), first, middle, block("close", 3)]
+    if length == "full":
+        first = focus(20)              # and every other skill gets a block
+        others = [block("talk", 12, skill) if skill == "speaking" else block(skill, 16, skill)
+                  for skill in ("listening", "reading", "writing", "speaking") if shares.get(skill) and skill != first.get("skill")]
+        return [block("reviews", 20), block("recall", 5), first, *others, *([block("sounds", 10)] if train else []), block("close", 5)]
     first = focus(15)
     other = least_practised(sessions, today, shares, leave_out=("grammar", first.get("skill")))
     extra = block("sounds", 10) if train else block("talk", 10, "speaking")
@@ -348,23 +396,66 @@ def keep_first_weeks(state, today):
                                  "look": (today + dt.timedelta(days=LOOK_AGAIN)).isoformat()})
 
 
-def new_words(state, sessions, today, minutes, due=None):
-    """How many words to teach in a words block of this many minutes. It is a ceiling: reviews come first."""
-    if not minutes or state.get("returning") or (due or 0) >= REVIEWS_FIRST:
-        return 0
-    if minutes < 4:
-        return WORDS_BUSY
-    spent = [b["minutes"] for s in recent(sessions, today, 7) for b in s.get("blocks", []) if b["kind"] == "reviews"]
-    too_long = bool(spent) and sum(spent) / len(spent) > REVIEWS_TOO_LONG
+def reviews_take_too_long(sessions, today):
+    """Did the reviews of the last week take more time than a lesson can spare?"""
+    with_reviews = [s["blocks"] for s in recent(sessions, today, 7) if any(b["kind"] == "reviews" for b in s.get("blocks", []))]
+    if not with_reviews:
+        return False
+    spent = sum(b["minutes"] for made in with_reviews for b in made if b["kind"] == "reviews") / len(with_reviews)
+    lesson = sum(b["minutes"] for made in with_reviews for b in made) / len(with_reviews)
+    return spent > max(REVIEWS_TOO_LONG, lesson / 3)
+
+
+def words_a_day(state, sessions, today):
+    """New words on a normal day of the first weeks."""
     early = days_since(state["first_weeks"]["since"], today) < WORDS_START_DAYS
-    return WORDS_START if early or too_long else WORDS_LATER
+    return WORDS_START if early or reviews_take_too_long(sessions, today) else WORDS_LATER
+
+
+def new_words(state, sessions, today, minutes, due=None, taught=0, per_day=None):
+    """How many words to teach now, in a words block of this many minutes. It is a ceiling: reviews come first.
+
+    It counts for the day, so a second session gets what the first one left.
+    """
+    if not minutes or state.get("returning") or (due or 0) >= max(REVIEWS_FIRST, LATE_FOR_EACH_NEW * (per_day or PACE)):
+        return 0
+    return max(0, (WORDS_BUSY if minutes < 4 else words_a_day(state, sessions, today)) - taught)
+
+
+def more_words(state, sessions, today, taught, missed, due, waiting, per_day, still_new=0):
+    """The learner asks for more: (how many words, why not more). Today's memory decides, and then the reviews to come.
+
+    taught is what was new today: in lessons during the first weeks, and later, when words arrive in Anki by themselves,
+    what was new there. missed is what of it they just failed to recall, waiting the cards nobody has seen yet, and
+    still_new those of them that Anki still shows today.
+    """
+    first = in_first_weeks(state)
+    left = (words_a_day(state, sessions, today) if first else per_day) + MORE_WORDS - taught
+    if due is None:
+        return 0, "Anki could not be read, so nobody knows whether the reviews are done"
+    if state.get("returning") or is_backlog(due, None, per_day):
+        return 0, "the reviews of the last days come first"
+    if due:
+        return 0, f"{due} reviews are still due today"
+    if missed > MORE_MISSED:
+        return 0, f"{missed} of today's words did not come back yet, so practise those"
+    if left <= 0:
+        return 0, "today's extra words were taught already"
+    if reviews_take_too_long(sessions, today):
+        return 0, "reviews took too much of the lessons this week"
+    if not first:                       # the next words wait in Anki already, and the learner lets more of them out
+        return (0, f"{still_new} of today's new cards are still waiting in Anki") if still_new else (min(MORE_WORDS, left), "")
+    room = MORE_QUEUE_DAYS * per_day - waiting
+    if room <= 0:
+        return 0, f"{waiting} cards wait in Anki already, which is {MORE_QUEUE_DAYS} days of new cards or more"
+    return min(MORE_WORDS, left, room), ""
 
 
 def _first_weeks_blocks(minutes, state, sessions, points, shares, today, returning, sounds_left, sheet_open):
     def pattern(minutes):
         weak, fresh = fragile(state), next_point(points, state)
         lately = [p for p in state["points"].values() if not p.get("known") and days_since(p["introduced"], today) < 7]
-        room = len(state["points"]) < FIRST_POINTS or len(lately) < NEW_POINTS_A_WEEK
+        room = (len(state["points"]) < FIRST_POINTS or len(lately) < NEW_POINTS_A_WEEK) and not grammar_today(state, today)
         if fresh and room and len(weak) < MAX_FRAGILE_POINTS:
             return block("teach", minutes, "grammar", [fresh["id"]])
         older = weak[:2] or to_recall(state, today, 2) or list(state["points"])[:2]
@@ -396,15 +487,22 @@ def _first_weeks_blocks(minutes, state, sessions, points, shares, today, returni
         return [block("recall", 3), block("reviews", 8), block("words", 2), block("listening", 2, "listening")]
     if minutes < LONG_PLAN:
         return [block("recall", 3), block("reviews", 8), block("words", 5), pattern(6), last_block(8)]
-    first = last_block(8)
+    point, first = pattern(10), last_block(8)
     second = ear_or_mouth(8, leave_out=(first["kind"], first.get("skill")))
-    return [block("recall", 4), block("reviews", 12), block("words", 6), pattern(10), first, second]
+    made = [block("recall", 4), block("reviews", 12), block("words", 6), point, first, second]
+    if minutes < FULL_FROM:
+        return made
+    have = {b.get("skill") for b in made}      # a day with much time: more practice with what is known, and nothing new
+    older = [name for name in to_recall(state, today, 4) if name not in point.get("item", [])][:2]
+    if older:
+        made.append(block("practise", 8, "grammar", older))
+    return made + [block(skill, 8, skill) for skill in ("listening", "speaking", "reading") if shares.get(skill) and skill not in have]
 
 
 def _stretch(made, minutes):
     """Share out the time that is left, a minute at a time, up to what each block is good for."""
     while made and sum(b["minutes"] for b in made) < minutes:
-        room = [b for b in made if b["minutes"] < MOST.get(b["kind"], MOST_OTHERS)]
+        room = [b for b in made if b["minutes"] < MOST.get(b["kind"], MOST_OTHERS if minutes < FULL_FROM else MOST_OTHERS_FULL)]
         if not room:
             break
         for b in room[:minutes - sum(b["minutes"] for b in made)]:

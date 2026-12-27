@@ -10,7 +10,6 @@ Azure. No recording is ever written to disk.
 """
 
 import argparse
-import datetime as dt
 import json
 import os
 import random
@@ -49,12 +48,14 @@ class Trainer:
         self.lang = lang
         self.sets = self.pack.sounds.get("sets", [])
         self.file = session.files(lang)["sounds"]
-        self.today = today or (lambda: dt.date.today())
+        self.today = today or store.day
         self.words = frozenset(audio.trainer_words(self.pack))
         self.clips = {}          # public name -> file, so the page can never ask for a path
         self.names = {}
         self.lock = threading.Lock()
+        self.visits = {}         # page visit -> whole minutes it has reported
         self.logged = {}         # page visit -> whole minutes already saved
+        self.later = None        # the next try, while the tutor was saving something else
 
     def results(self):
         return store.read_lines(self.file)
@@ -124,12 +125,30 @@ class Trainer:
         return []
 
     def keep_time(self, minutes, visit=""):
-        """Each visit to the page reports its own running total; only its new whole minutes are added."""
+        """Each visit to the page reports its own running total; only its new whole minutes are added.
+
+        The page may be closed by now, so the minutes stay here until they are saved.
+        """
         with self.lock:
-            whole = min(120, int(minutes)) - self.logged.get(visit, 0)
-            if whole >= 1:
-                session.add_sound_minutes(self.lang, whole, self.today())
-                self.logged[visit] = self.logged.get(visit, 0) + whole
+            self.visits[visit] = max(self.visits.get(visit, 0), min(120, int(minutes)))
+        self.save_time()
+
+    def save_time(self, again=5):
+        """Save what was reported. While the tutor holds the files, try again after some seconds. True when all is saved."""
+        with self.lock:
+            try:
+                for visit, whole in self.visits.items():
+                    fresh = whole - self.logged.get(visit, 0)
+                    if fresh >= 1:
+                        session.add_sound_minutes(self.lang, fresh, self.today())
+                        self.logged[visit] = whole
+            except SystemExit:
+                if again and not (self.later and self.later.is_alive() and self.later is not threading.current_thread()):
+                    self.later = threading.Timer(again, self.save_time)
+                    self.later.daemon = True
+                    self.later.start()
+                return False
+            return True
 
     def score(self, word, content):
         if word not in self.words and word not in {line["text"] for line in audio.lesson(self.pack)["lines"]}:
@@ -287,7 +306,7 @@ def make_server(lang, port=0, today=None):
 def show_results(lang):
     pack = packs.Pack(lang)
     results = store.read_lines(session.files(lang)["sounds"])
-    today = dt.date.today().isoformat()
+    today = store.day().isoformat()
     for group in pack.sounds.get("sets", []):
         now = sounds.status(group, results)
         if now["stage"] == "new":
@@ -337,6 +356,9 @@ def main(argv=None):
         pass
     finally:
         server.server_close()
+        trainer = server.RequestHandlerClass.trainer
+        if not trainer.save_time(again=0) and not trainer.save_time(again=0):
+            print("Some practice minutes could not be saved.")
 
 
 if __name__ == "__main__":

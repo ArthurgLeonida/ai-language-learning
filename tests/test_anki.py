@@ -1,5 +1,7 @@
 """Cards and Anki, against a stand-in that behaves like AnkiConnect 6. No test touches a real collection."""
 
+import datetime as dt
+import itertools
 import json
 import re
 import shutil
@@ -7,7 +9,7 @@ import unittest
 from unittest import mock
 
 from tests import fresh_root, tool, write_input
-from tools import anki, audio, packs, store
+from tools import anki, audio, packs, plan, store
 
 
 class FakeAnki:
@@ -21,6 +23,8 @@ class FakeAnki:
                             "rev": {"perDay": 200, "bury": False}, "lapse": {"delays": [10], "leechFails": 8}}}
         self.open, self.fail_after, self.calls, self.own_cards = True, None, [], []
         self.moved = set()       # notes the learner put in another deck
+        self.ids, self.numbers = {}, itertools.count(1000)
+        self.new_left = {}       # deck -> new cards it still shows today
 
     def __call__(self, action, timeout=0, **p):
         self.calls.append(action)
@@ -43,8 +47,17 @@ class FakeAnki:
     def deckNames(self):
         return list(self.decks)
 
+    def deckNamesAndIds(self):
+        self.ids = {name: self.ids.get(name) or next(self.numbers) for name in self.decks}
+        return dict(self.ids)
+
+    def replace(self, deck, group=1):
+        """The learner deletes a deck and makes one of their own with the same name."""
+        self.decks[deck] = group
+        self.ids[deck] = next(self.numbers)
+
     def createDeck(self, deck):
-        self.decks[deck] = 1
+        self.replace(deck)
 
     def getDeckConfig(self, deck):
         if deck.startswith("Filtered"):
@@ -52,6 +65,11 @@ class FakeAnki:
         if deck.startswith(("Broken", "Borrowed", "Lent", "Empty")):
             raise anki.AnkiError("'NoneType' object has no attribute 'get'")
         return json.loads(json.dumps(self.configs[self.decks[deck]]))
+
+    def getDeckStats(self, decks):
+        ids = self.deckNamesAndIds()
+        return {str(ids[deck]): {"deck_id": ids[deck], "name": deck.split("::")[-1], "new_count": self.new_left.get(deck, 0)}
+                for deck in decks}
 
     def cloneDeckConfigId(self, name, cloneFrom):
         if any(config["name"] == name for config in self.configs.values()):
@@ -72,7 +90,8 @@ class FakeAnki:
         if '-"deck:' in query:
             only = re.match(r"nid:(\d+) ", query)
             return sorted(i for i in self.moved & set(self.notes) if not only or i == int(only.group(1)))
-        return [i for i, note in self.notes.items() if f'"Key:{note["fields"]["Key"]}"'.lower() in query.lower()]
+        return [i for i, note in self.notes.items()
+                if f'"Key:{note["fields"]["Key"]}"'.lower() in query.lower() and note["modelName"] == anki.MODEL]
 
     def findCards(self, query):
         if '"deck:Empty' in query or ("-deck:filtered" in query and "Broken" not in query):
@@ -88,8 +107,8 @@ class FakeAnki:
         return [{"deckName": "Borrowed"}]         # where a borrowed card sits now
 
     def notesInfo(self, notes):
-        return [{"fields": {k: {"value": v} for k, v in self.notes[i]["fields"].items()}} if i in self.notes else {}
-                for i in notes]           # like the real one, an empty answer for a deleted note
+        return [{"modelName": self.notes[i]["modelName"], "fields": {k: {"value": v} for k, v in self.notes[i]["fields"].items()}}
+                if i in self.notes else {} for i in notes]           # like the real one, an empty answer for a deleted note
 
     def addNote(self, note):
         if self.fail_after is not None and len(self.notes) >= self.fail_after:
@@ -146,16 +165,118 @@ class AnkiTests(unittest.TestCase):
 
     def test_a_deck_the_learner_already_has_is_left_alone(self):
         self.fake.decks["Languages::Testish"], self.fake.own_cards = 1, [5]
-        self.assertIn("already have a deck", self.run_tool("setup", ok=False))
+        self.assertIn("this tool did not make", self.run_tool("setup", ok=False))
         self.assertEqual((self.fake.decks["Languages::Testish"], self.fake.models), (1, {}))
 
     def test_a_deck_that_replaced_ours_is_left_alone_too(self):
         self.run_tool("setup")
         for name in [name for name in self.fake.decks if name.startswith("Languages")]:
             del self.fake.decks[name]
-        self.fake.decks["Languages::Testish"], self.fake.own_cards = 1, [5]
-        self.assertIn("already have a deck", self.run_tool("setup", ok=False))
+        self.fake.replace("Languages::Testish")
+        self.fake.own_cards = [5]
+        self.assertIn("this tool did not make", self.run_tool("setup", ok=False))
         self.assertEqual(self.fake.decks["Languages::Testish"], 1)
+
+    def test_a_deck_inside_ours_that_was_replaced_gets_no_cards(self):
+        self.run_tool("setup")
+        self.add(card("uno"))
+        self.fake.replace("Languages::Testish::1 My words")
+        self.fake.own_cards = [5]
+        self.assertIn("is not the one this tool made", self.run_tool("push", ok=False))
+        self.assertIn("a deck named Languages::Testish::1 My words that this tool did not make", self.run_tool("setup", ok=False))
+        self.assertEqual((self.fake.notes, self.fake.decks["Languages::Testish::1 My words"]), ({}, 1))
+        del self.fake.decks["Languages::Testish::1 My words"]
+        self.assertIn("Run setup", self.run_tool("push", ok=False))
+        self.run_tool("setup")
+        self.assertIn("Sent 1 cards", self.run_tool("push"))
+
+    def test_an_empty_deck_or_our_settings_do_not_make_a_replacement_ours(self):
+        self.run_tool("setup")
+        self.add(card("uno"))
+        own = self.fake.decks["Languages::Testish"]
+        for group in (1, own):
+            self.fake.replace("Languages::Testish::1 My words", group)
+            self.assertIn("this tool did not make", self.run_tool("setup", ok=False))
+            self.assertIn("is not the one this tool made", self.run_tool("push", ok=False))
+            self.assertEqual(self.fake.decks["Languages::Testish::1 My words"], group)
+        self.assertEqual(self.fake.notes, {})
+
+    def test_another_deck_name_in_the_pack_needs_a_setup_first(self):
+        self.run_tool("setup")
+        self.add(card("uno"))
+        for name in ("Other", "Other::1 My words", "Other::2 Core words"):
+            self.fake.createDeck(name)
+        path = self.root / "languages/xx/pack.json"
+        info = json.loads(path.read_text(encoding="utf-8"))
+        path.write_text(json.dumps({**info, "deck": "Other"}), encoding="utf-8")
+        self.assertIn("is not the one this tool made", self.run_tool("push", ok=False))
+        self.assertIn("a deck named Other that this tool did not make", self.run_tool("setup", ok=False))   # empty, and still theirs
+        self.assertEqual((self.fake.notes, self.fake.decks["Other"]), ({}, 1))
+        for name in ("Other", "Other::1 My words", "Other::2 Core words"):
+            del self.fake.decks[name]
+        self.run_tool("setup")
+        self.assertIn("Sent 1 cards", self.run_tool("push"))
+
+    def test_a_replaced_deck_with_our_settings_keeps_its_number_of_new_cards(self):
+        self.run_tool("setup")
+        self.fake.replace("Languages::Testish::1 My words", self.fake.decks["Languages::Testish"])
+        before = json.dumps(self.fake.configs)
+        self.assertIn("is not the one this tool made", self.run_tool("new-per-day", "0", ok=False))
+        self.assertEqual(json.dumps(self.fake.configs), before)
+
+    def test_a_new_settings_group_that_was_not_finished_keeps_the_pause(self):
+        self.run_tool("setup")
+        self.run_tool("new-per-day", "12")
+        self.run_tool("new-per-day", "0")
+        for name in [name for name in self.fake.decks if name.startswith("Languages")]:
+            del self.fake.decks[name]
+        with mock.patch.object(self.fake, "saveDeckConfig", side_effect=anki.AnkiError("busy")):
+            self.run_tool("setup", ok=False)
+        self.assertEqual(self.per_day(), 20)                       # the number of the group it was copied from
+        self.assertIn("still paused", self.run_tool("setup"))
+        self.run_tool("new-per-day", "on")
+        self.run_tool("setup")
+        self.assertEqual(self.per_day(), 12)
+
+    def test_a_setup_that_broke_off_knows_its_decks_again(self):
+        with mock.patch.object(self.fake, "setDeckConfigId", side_effect=anki.AnkiError("busy")):
+            self.run_tool("setup", ok=False)
+        self.assertIn("Ready", self.run_tool("setup"))
+
+    def test_a_sent_card_in_a_replaced_deck_is_not_changed(self):
+        self.run_tool("setup")
+        self.add(card("uno"))
+        self.run_tool("push")
+        self.fake.replace("Languages::Testish::1 My words", self.fake.decks["Languages::Testish"])
+        self.fake.notes[100]["fields"]["Audio"] = ""
+        before = json.dumps(self.fake.notes[100])
+        write_input(self.root, {"meaning": "one"})
+        self.assertIn("is not the one this tool made", self.run_tool("update", "xx:uno", "--values", ok=False))
+        self.assertIn("is not the one this tool made", self.run_tool("sound", ok=False))
+        self.assertEqual(json.dumps(self.fake.notes[100]), before)
+
+    def test_a_queue_from_before_the_decks_were_remembered_still_works(self):
+        self.run_tool("setup")
+        self.change_queue(lambda saved: saved.pop("decks"))
+        self.add(card("uno"))
+        self.assertIn("Sent 1 cards", self.run_tool("push"))
+        self.change_queue(lambda saved: saved.pop("decks"))
+        self.fake.replace("Languages::Testish::2 Core words")
+        self.assertIn("is not the one this tool made", self.run_tool("push", ok=False))
+
+    def test_a_repair_that_broke_off_before_the_decks_were_remembered_can_go_on(self):
+        self.run_tool("setup")
+        self.change_queue(lambda saved: saved.pop("decks"))
+        del self.fake.decks["Languages::Testish::2 Core words"]
+        with mock.patch.object(self.fake, "setDeckConfigId", side_effect=anki.AnkiError("busy")):
+            self.run_tool("setup", ok=False)
+        self.assertIn("Ready", self.run_tool("setup"))
+
+    def change_queue(self, change):
+        path = self.root / "learner/xx/cards.json"
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        change(saved)
+        path.write_text(json.dumps(saved), encoding="utf-8")
 
     def test_setup_repairs_a_deck_that_was_deleted(self):
         self.run_tool("setup")
@@ -205,9 +326,37 @@ class AnkiTests(unittest.TestCase):
         with mock.patch.object(anki, "core_cards", lambda pack: core):
             store.write_json(state, {"first_weeks": {"since": "2026-12-23", "look": "2027-02-03"}})
             self.assertIn("taught before its card", self.run_tool("core", ok=False))
+            self.assertIn("taught before its card", self.run_tool("core", "--count", "12", "--known", "palabraa", "palabraa", ok=False))
             self.run_tool("core", "--count", "2")
-            store.write_json(state, {"first_weeks": {"since": "2026-12-23", "look": "2027-02-03", "ended": "2027-01-20"}})
-            self.assertIn("Queued 10 core words", self.run_tool("core"))
+        self.assertEqual([c["taught"] for c in self.queue()], [True, True])
+
+    def test_after_the_first_weeks_words_wait_for_the_learners_number(self):
+        self.run_tool("setup")
+        core = [{"key": f"xx:w{n}", "word": f"palabra{n}", "meaning": "word"} for n in "abcdefghijkl"]
+        weeks = {"since": "2026-12-23", "look": "2027-02-03"}
+        store.write_json(self.root / "learner/xx/state.json", {"first_weeks": weeks})
+        self.run_tool("new-per-day", "12")             # chosen earlier the same day, for words from lessons
+        store.write_json(self.root / "learner/xx/state.json", {"first_weeks": {**weeks, "ended": store.day().isoformat()}})
+        with mock.patch.object(anki, "core_cards", lambda pack: core):
+            self.assertIn("the learner decides how many", self.run_tool("core", ok=False))
+            for pause in ("0", "on"):                  # neither of these is a choice of a number
+                self.run_tool("new-per-day", pause)
+            self.assertIn("the learner decides how many", self.run_tool("core", ok=False))
+            self.run_tool("new-per-day", "12")
+            self.assertIn("Queued 12 core words", self.run_tool("core"))
+        self.assertNotIn("taught", self.queue()[0])
+
+    def test_words_the_learner_knew_before_do_not_use_up_the_day(self):
+        store.write_json(self.root / "learner/xx/state.json", {"first_weeks": {"since": "2026-12-23", "look": "2027-02-03"}})
+        core = [{"key": f"xx:{w}", "word": w, "meaning": "word"} for w in ("uno", "dos", "tres")]
+        with mock.patch.object(anki, "core_cards", lambda pack: core), mock.patch.object(store, "ROOT", self.root):
+            self.assertIn("cuatro", self.run_tool("core", "--count", "2", "--known", "cuatro", ok=False))
+            self.assertEqual(anki.taught_today("xx", store.day()), [])
+            self.run_tool("core", "--count", "3", "--known", "dos")
+            self.add(card("cinco"))
+            self.assertEqual(anki.taught_today("xx", store.day()), ["uno = word", "tres = word", "cinco = meaning of cinco"])
+            self.assertEqual(anki.taught_today("xx", store.day() + dt.timedelta(days=1)), [])
+            self.assertEqual(anki.core_left(packs.Pack("xx")), 0)
 
     def test_words_that_differ_only_in_capitals_are_two_cards(self):
         self.run_tool("setup")
@@ -254,7 +403,69 @@ class AnkiTests(unittest.TestCase):
         self.run_tool("setup")
         self.run_tool("new-per-day", "0")
         self.assertEqual(self.fake.configs[self.fake.decks["Languages::Testish"]]["new"]["perDay"], 0)
-        self.assertIn("choose 0 to 15", self.run_tool("new-per-day", "40", ok=False))
+        self.assertIn("choose 0 to 30", self.run_tool("new-per-day", "40", ok=False))
+
+    def per_day(self):
+        return self.fake.configs[self.fake.decks["Languages::Testish"]]["new"]["perDay"]
+
+    def test_the_learners_number_survives_a_pause_and_a_repair(self):
+        self.run_tool("setup")
+        self.run_tool("new-per-day", "10")
+        self.assertIn("on brings back 10 a day", self.run_tool("new-per-day", "0"))
+        self.assertIn("still paused", self.run_tool("setup"))
+        self.assertEqual(self.per_day(), 0)
+        self.run_tool("new-per-day", "on")
+        self.run_tool("setup")
+        self.assertEqual(self.per_day(), 10)
+        self.fake.configs[self.fake.decks["Languages::Testish"]]["new"]["perDay"] = 12       # changed in Anki itself
+        self.run_tool("new-per-day", "0")
+        self.run_tool("new-per-day", "on")
+        self.assertEqual(self.per_day(), 12)
+        for name in [name for name in self.fake.decks if name.startswith("Languages")]:
+            del self.fake.decks[name]
+        self.run_tool("setup")                          # a new group, and still the same number
+        self.assertEqual(self.per_day(), 12)
+        self.run_tool("new-per-day", "0")
+        for name in [name for name in self.fake.decks if name.startswith("Languages")]:
+            del self.fake.decks[name]
+        self.assertIn("still paused", self.run_tool("setup"))       # and the same pause
+        self.run_tool("new-per-day", "on")
+        self.assertEqual(self.per_day(), 12)
+
+    def test_a_beginners_deck_holds_back_nothing_that_was_taught(self):
+        store.write_json(self.root / "learner/xx/state.json", {"first_weeks": {"since": "2026-12-23", "look": "2027-02-03"}})
+        self.run_tool("setup")
+        self.assertEqual(self.per_day(), anki.NEW_PER_DAY_TAUGHT)
+        self.assertGreaterEqual(anki.NEW_PER_DAY_TAUGHT, plan.WORDS_LATER)
+
+    def test_the_picture_for_a_lesson_counts_only_our_decks_and_what_anki_will_show(self):
+        self.run_tool("setup")
+        found = {"is:due": 9, "is:due prop:due<0": 4, "introduced:1": 3, "is:new": 8}
+        self.fake.new_left = {"Languages::Testish": 7, "Languages::Testish::1 My words": 1, "Languages::Testish::2 Core words": 4}
+        queries, waiting = [], [9, 9]
+
+        def cards(query):
+            if "-is:suspended" in query:
+                return list(range(waiting[0 if "My words" in query else 1]))
+            self.assertTrue(query.startswith(anki.own_cards(pack)), query)
+            queries.append(query)
+            return list(range(found.get(query[len(anki.own_cards(pack)):].replace('"card:Recognise"', "").strip(), 0)))
+        with mock.patch.object(store, "ROOT", self.root), mock.patch.object(anki, "is_open", lambda: True):
+            pack = packs.Pack("xx")
+            with mock.patch.object(self.fake, "findCards", cards), mock.patch.object(self.fake, "cardsInfo", lambda cards: []):
+                self.run_tool("new-per-day", "5")
+                view = anki.snapshot("xx")
+                self.assertEqual([view[key] for key in ("due", "late", "unseen", "new_today", "new_seen_today", "new_per_day")], [9, 4, 8, 5, 3, 5])
+                waiting[0] = 0                                       # the one in My words is in a deck of the learner's inside it
+                self.assertEqual(anki.snapshot("xx")["new_today"], 4)
+                self.fake.new_left["Languages::Testish"] = 2         # a limit for today only
+                self.assertEqual(anki.snapshot("xx")["new_today"], 2)
+                self.fake.new_left = {}
+                self.run_tool("new-per-day", "0")
+                view = anki.snapshot("xx")
+                self.assertEqual([view[key] for key in ("new_today", "new_per_day", "usual_per_day")], [0, 0, 5])
+        self.assertIn('-"deck:Languages::Testish::*"', queries[0])            # not the learner's own decks inside ours
+        self.assertIn('"deck:Languages::Testish::1 My words"', queries[0])
 
     def test_a_card_travels_with_its_accents(self):
         self.run_tool("setup")
@@ -396,6 +607,21 @@ class AnkiTests(unittest.TestCase):
         with mock.patch.object(audio, "for_cards", side_effect=slow):
             self.assertIn("Added sound to 0 cards", self.run_tool("sound"))
         self.assertEqual(self.fake.notes[101]["fields"]["Audio"], "[sound:own.mp3]")
+        self.assertEqual(json.dumps(self.fake.notes[100]), before)
+
+    def test_a_note_the_learner_gave_another_type_is_theirs(self):
+        self.run_tool("setup")
+        self.add(card("uno"))
+        self.run_tool("push")
+        self.fake.notes[100]["modelName"] = "My own type"
+        self.fake.notes[100]["fields"]["Audio"] = ""
+        before = json.dumps(self.fake.notes[100])
+        write_input(self.root, {"meaning": "one"})
+        self.assertIn("Nothing was changed", self.run_tool("update", "xx:uno", "--values", ok=False))
+        clip = self.root / "clip.wav"
+        clip.write_bytes(b"RIFF1")
+        with self.with_sounds((clip, None, False)):
+            self.assertIn("Added sound to 0 cards", self.run_tool("sound"))
         self.assertEqual(json.dumps(self.fake.notes[100]), before)
 
     def test_a_note_with_a_reused_number_is_not_changed(self):

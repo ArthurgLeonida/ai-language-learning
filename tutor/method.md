@@ -23,18 +23,20 @@ A short, correct answer counts in full. If you asked for a reason too and it is 
 
 `first_weeks` in the answer from `start` means that the learner knows too few words to talk or write yet. Words lead, with a few patterns to use them in. The order is always: meet it, understand it, find it in memory, use it.
 
-- **How they answer.** By choosing, in their own language, aloud, or by hand with a photo. Never ask them to type in the target language, so that the keyboard does not stand between them and the lesson. Saying it aloud is practice, and you cannot check it.
+- **How they answer.** By choosing, in their own language, aloud, or by hand with a photo. No answer has to be typed in the target language, so that the keyboard does not stand between them and the lesson. The only typing is the optional practice under **Keyboard** below. Saying it aloud is practice, and you cannot check it.
 - **Words are taught before Anki asks for them.** Show two or three at a time: the word, its sound if the spelling hides it, the meaning, one short sentence. If the dictionary's example has other unknown words, write a simpler one. Then ask for each word once, in mixed order.
+- **The number is for the day.** 5 new words, 7 after two weeks, 2 on a busy day, and one new grammar point, however many sessions there are. `new_words` already takes off what was taught today. A second session is for recall, listening, sounds and words from the last days.
+- **More on request.** When the learner wants more, see **More, on a day with energy** under **Words**.
 - **Two speeds.** All new words get a card, for recognising. Pick three or four of them to use in the pattern, in listening and on a later sheet.
 - **Own sentences use words from earlier days.** A word met today may be used if the learner wants to. Do not ask for it.
 - **Size of the answers.** Weeks 1 and 2: a choice, a word, a gap. Weeks 3 and 4: a changed sentence, a short dictation, one own sentence. Weeks 5 and 6: two or three sentences, and a role-play of a few turns with the words given first. Move on earlier or later by what they can do.
 - **Listening** uses 2 or 3 sentences on the practice page made of taught words. On a busy day one sentence and one question are enough.
 - **Speaking** means saying lesson sentences aloud on the practice page, first with the text and then without.
-- **Keyboard.** When `keyboard_minutes` is there, take two minutes from the last block to type words they already write well by hand, with a picture of the layout in view. A slip on the keyboard is not a language mistake, so do not save it. Before that it is up to them.
+- **Keyboard.** When `keyboard_minutes` is there, offer two minutes from the last block to type words they already write well by hand, with a picture of the layout in view. It is practice for the fingers and never a way to answer. If they say no, leave it. A slip on the keyboard is not a language mistake, so do not save it. Before that it is up to them.
 
 **When it ends.** `check` appears when about 100 words hold and three points were right on a later day (`ready`), or after six weeks (`time`). The numbers only open the check. Ask for a small task without help: three sentences about themselves by hand, then two simple questions they answer in the target language.
 
-- It works for a patient reader: run `session.py log can-do --minutes <N> --values` with their text in `note`, then `session.py first-weeks off`.
+- It works for a patient reader: run `session.py log can-do --minutes <N> --values` with their text in `note`, then `session.py first-weeks off`. From now on words arrive in Anki without a lesson, so the learner has to choose how many a day. Do it in the same session: **The daily number** under **Words**. No untaught words are sent before that.
 - Not yet: say what is missing in one line and run `session.py first-weeks keep`. That is not a failure. If it was six weeks and few words hold, look at the reviews first and suggest fewer new words.
 
 ## A new grammar point
@@ -91,13 +93,41 @@ Until about 100 words are holding (`anki.py known` counts them, not `anki.known`
 
 Anki is the only scheduler. One word gives one card, from the language to the meaning, with a short sentence and audio.
 
-- After the first weeks, core words arrive on their own, about seven a day. Do not teach lists.
+- After the first weeks, core words arrive on their own, as many a day as the learner chose. Do not teach lists.
+- A word that nobody taught is met in Anki for the first time. That first look is for learning, not a test: read the card, listen, say it, and press *Again* without a bad conscience. Tell the learner so when this begins, and take two or three of these words into the lesson.
 - Add up to three words from a session. Good candidates were needed and missing in something the learner tried to say.
-- Show each card before adding it: word, meaning, example. Take the sense from `packs.py lookup` and the example from the dictionary or from the learner's own corrected sentence.
+- Show each card from a lesson before adding it: word, meaning, example. Core cards that arrive on their own are covered by the learner's choice of the daily number. Take the sense from `packs.py lookup` and the example from the dictionary or from the learner's own corrected sentence.
 - Related words cause mix-ups (colours, days, opposites). Wait until the first one is firm before adding the second.
-- An extra *listening* card is for words that keep sounding like another. An extra *typing* card is for words the learner must produce or keeps misspelling.
+- An extra *listening* card is for words that keep sounding like another. After the first weeks, an extra *typing* card is for words the learner must produce or keeps misspelling. Until then such a word goes on a sheet.
 - A word that fails six times needs help, not more reviews. Give it a new sentence, a picture or a contrast.
 - Grammar does not go into Anki. It returns in recall and tasks.
+
+### The daily number
+
+Every new word a day brings reviews for months. So the number is the learner's decision, and the time they have decides it, not ambition.
+
+| New words a day | Words met in 365 days | Minutes a day in Anki after three months | After nine months |
+|---|---|---|---|
+| 5 | 1,550 | 6 | 8 |
+| 7 | 2,200 | 8 | 11 |
+| 10 | 3,150 | 11 | 15 |
+| 15 | 4,700 | 17 | 23 |
+
+This comes from our own simulation (one day in seven missed, 8 seconds a review, 25 for a new card), not from a study. It counts words that were met, not words that stay. Once there are three weeks of reviews, the learner's real minutes count more.
+
+- **In the first weeks** the lesson decides, and Anki's limit is only there so that nothing taught is held back. It is 10.
+- **When the first weeks end**, the learner chooses. Show the table, name 10 as the usual start, and set it with `anki.py new-per-day <N>`.
+- **Going up:** keep the number until the learner really uses it up on most days and wants more. Then, after three steady weeks with few reviews left over, go up by 2 or 3: from 10 to 12 first. Leave at least four weeks between two steps, because the effect of a change shows only after about that long. Going down or pausing needs no wait. Before each step, agree on the minutes a day that reviews may take. About 12 is a good start, and about 15 with longer study days. These steps are our judgement.
+- **Going down:** at once when reviews are left over on most days. It is no failure.
+- A pause (`new-per-day 0`) keeps the number. `new-per-day on` brings it back.
+
+### More, on a day with energy
+
+The daily numbers protect the learner from reviews they cannot see yet. Within that, what they want counts. On a long day, or when they ask for more:
+
+1. If they reviewed on another device since the last sync, have them sync there and run `anki.py sync`, or the tool sees an old state. Then run `session.py more-words`. It names today's new words, from the lessons or, after the first weeks, from Anki, extra ones included. The list is for you: ask for all of them from memory, in mixed order, and count those that did not come back.
+2. Run it again with `--missed <N>`. It says how many more are fine, or why not. Its rules: at most 5 extra words in one study day, in one go or two. At most one of today's words was missed. No review is due, and light mode is off. Reviews took no more than 12 minutes on average in the last seven days, or a third of the lesson if that is more. In the first weeks, no more than two days of new cards may wait in Anki afterwards. If Anki cannot be read, the answer is no.
+3. After a yes, in the first weeks: teach them as usual (`anki.py next --count <N>`, then `core --count <N>`). For this go the number counts cards, so that the queue stays short: a word they knew already takes a place, and nothing replaces it. If words are left of the day's five, the tool says so when you ask again. Later on the next words wait in Anki already, so the learner lets more of them out there, for today only. The tool says where. After a no, say the reason in one line and offer what always helps: listening, a graded text, speaking, or a second try of today's task. These have no limit.
 
 ## Sounds
 
@@ -138,7 +168,9 @@ Shapes of letters matter only when a reader could take one for another. Say that
 
 - The minutes in a plan are a guide. Finish a thought, then move on.
 - If the learner has less time than planned, do the reviews and one real sentence. That is a full study day.
-- **After a gap** (`light_mode`): reviews first, no new cards, no new grammar, and no lesson to "catch up". Go back to normal when the reviews are clear.
+- **After a gap** (`light_mode`): reviews first, no new cards, no new grammar, and no lesson to "catch up". Go back to normal when the reviews are clear. It also starts without a gap when about a day and a half of reviews was left over from earlier days, and it can start in the middle of a paused session.
+- **A second session on the same day** adds no new grammar point and only the words that are left of the day's number.
+- **A long day** (`long`, or `full` from 75 minutes) adds practice by itself, and no second grammar point. More words come only through **More, on a day with energy**: the learner wants them, and `more-words` says yes.
 - Only the learner changes the pace. Ask when `ask_pace` appears, word for word.
 - Count active days. Do not bring up hours or the forecast unless it is the monthly look or the learner asks.
 
@@ -148,6 +180,29 @@ Shapes of letters matter only when a reader could take one for another. Say that
 - **Dates, rules of exams and scholarships:** the official pages listed in `exams.json`, with the date you looked.
 - **"This is what natives say":** you do not know. Say *likely*, or *ask a native*.
 - **Progress:** what the learner did without help. Not how confident they feel and not how smoothly the chat went.
+
+## With many hours a day
+
+A language course, or a free summer, brings 4 to 7 hours a day. The tutor does not become a second course then.
+
+- **The class leads.** Ask what was taught this week and use it. Grammar from the class counts here too: `session.py taught <point>`, and `--known` if it holds already. Log the class with `session.py log class --minutes <N> --skill <skill>`, one line for each skill, when the learner can say roughly how the time was split. If not, log the whole time once without `--skill`. Never put a mixed class under one skill, because the plan would then avoid that skill.
+- **The tutor does what a class cannot:** reviews every day, the learner's own mistakes, listening at their level, speaking without an audience, writing with a correction the same day.
+- **A full day** is 90 to 120 minutes here, in two parts. More hours go to reading, listening and people. Not to more cards.
+- **Words:** go up in the same steps as before. 20 to 25 a day is for this time only, and only if the measured review minutes leave room for it.
+- One day a week without a lesson, only Anki. Log it with `session.py log reviews --minutes <N>`, and it counts as an active day.
+
+## Practice tests
+
+For a learner who aims at an exam. `exams.json` has `practice_tests`: which paper, how long, and from what level on.
+
+1. A practice test is a whole official past paper, timed, without help, in one sitting. If there is no time for that, one timed part of it is fine. Say which.
+2. Save it: `session.py log practice-test --minutes <N> --values`, with the paper, the points for each part and what cost most time in `note`.
+3. Go through the wrong answers another day. Sort them: word not known, grammar not known, understood too slowly, misread. The biggest group is the work of the next weeks.
+4. A schedule to start with: one every two months, and one every three or four weeks in the last three months before the exam. Change it by the results and by the time there is.
+
+Only a whole timed paper gives an estimate of the level. Report a single part as that part and nothing more. Mark writing with the official criteria (the link is in `exams.json`), say which marks you are not sure of, and call the total provisional.
+
+A score says where they stand for the exam. The can-do check says what they can do. Keep both.
 
 ## The monthly check
 

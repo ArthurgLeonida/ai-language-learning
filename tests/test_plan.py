@@ -69,6 +69,14 @@ class BreakTests(unittest.TestCase):
         self.assertTrue(plan.is_return({}, [study(0)], day(1), due=150))
         self.assertFalse(plan.is_return({}, [], START, due=None))
 
+    def test_a_full_day_of_a_faster_pace_is_not_a_backlog(self):
+        def light(due, late, per_day, state=()):
+            return plan.is_return(dict(state), [study(0)], day(1), due, late, per_day)
+        self.assertEqual([light(110, 0, 15), light(140, 149, 15), light(150, 150, 15), light(300, 0, 15)], [False, False, True, True])
+        self.assertEqual([light(60, 49, 2), light(60, 50, 2)], [False, True])          # never for a handful of cards
+        returning = {"returning": True}
+        self.assertEqual([light(90, 10, 15, returning), light(90, 40, 15, returning), light(300, 0, 15, returning)], [False, True, True])
+
     def test_the_practice_page_before_study_does_not_end_the_break(self):
         page = {"date": day(17).isoformat(), "kind": "sounds", "blocks": []}
         self.assertTrue(plan.is_return({}, [study(0), page], day(17)))
@@ -90,6 +98,39 @@ class BlockTests(unittest.TestCase):
             for length, (low, high) in plan.LENGTHS.items():
                 total = sum(b["minutes"] for b in self.make(length, sounds_left=sounds))
                 self.assertTrue(low <= total <= high, f"{length} takes {total}")
+
+    def test_a_full_day_reaches_every_skill(self):
+        self.assertEqual([plan.pick_length(plan.new_pace(START), None, n) for n in (74, 75, 120)], ["long", "full", "full"])
+        made = self.make("full", sounds_left=True)
+        self.assertEqual([b["kind"] for b in made if b["kind"] in ("teach", "listening", "reading", "writing", "sounds")],
+                         ["teach", "listening", "reading", "writing", "sounds"])
+        self.assertIn("speaking", [b.get("skill") for b in self.make("full")])
+
+    def test_a_full_day_reaches_every_skill_whatever_leads_it(self):
+        state = {"points": {}}
+        for name in ("a", "b", "c"):
+            plan.introduce(state, name, day(-9))
+            state["points"][name]["status"] = "used"
+        led = set()
+        for skill in SHARES:
+            for sounds in (True, False):
+                made = self.make("full", state, [study(-3, *[("task", other, 1000 * share) for other, share in SHARES.items() if other != skill])], sounds_left=sounds)
+                led.add(made[2]["skill"])
+                skills = [b["skill"] for b in made if "skill" in b]
+                self.assertLessEqual({"listening", "reading", "writing", "speaking"}, set(skills))
+                self.assertEqual(len(skills), len(set(skills)))
+                self.assertEqual("sounds" in [b["kind"] for b in made], sounds)
+                self.assertTrue(90 <= sum(b["minutes"] for b in made) <= 120, made)
+        self.assertEqual(led, set(SHARES))
+
+    def test_a_day_has_one_new_point(self):
+        state = {"points": {}}
+        plan.introduce(state, "a", START)
+        for length in plan.LENGTHS:
+            self.assertNotIn("teach", [b["kind"] for b in self.make(length, state)])
+        known = {"points": {}}
+        plan.introduce(known, "a", START, known=True)
+        self.assertIn("teach", [b["kind"] for b in self.make("normal", known)])      # found at placement, not taught
 
     def test_a_number_of_minutes_is_kept(self):
         for minutes in range(1, 91):
@@ -127,8 +168,8 @@ class BlockTests(unittest.TestCase):
         for offset in range(3):
             made = self.make("normal", state, sessions)
             self.assertEqual(made[2]["kind"], "teach")
-            plan.introduce(state, made[2]["item"][0], day(offset))
-            sessions.append({"date": day(offset).isoformat(), "blocks": made})
+            plan.introduce(state, made[2]["item"][0], day(offset - 3))
+            sessions.append({"date": day(offset - 3).isoformat(), "blocks": made})
         self.assertNotEqual(self.make("normal", state, sessions)[2].get("skill"), "grammar")
 
     def test_short_days_teach_grammar_too(self):
@@ -218,6 +259,19 @@ class FirstWeeksTests(unittest.TestCase):
         self.assertEqual([(b["kind"], b["minutes"]) for b in busy],
                          [("recall", 3), ("reviews", 8), ("words", 2), ("listening", 2)])
 
+    def test_a_full_day_has_more_practice_and_nothing_more_that_is_new(self):
+        for name in ("a", "b", "c"):
+            plan.introduce(self.state, name, day(-9))
+            plan.attempt(self.state, name, "pass", day(-8))
+        for sounds in (True, False):
+            made = self.make("full", sounds_left=sounds)
+            self.assertEqual(sum(b["minutes"] for b in made), 90)
+            self.assertEqual([sum(b["kind"] == kind for b in made) for kind in ("words", "teach", "practise", "reading")], [1, 1, 1, 1])
+            self.assertLessEqual({"listening", "speaking"}, {b.get("skill") for b in made})
+        self.assertGreaterEqual(sum(b["minutes"] for b in self.make("full", minutes=110)), 105)
+        self.state["points"] = {}                   # the least there can be: no older points, no sounds, a sheet that is still out
+        self.assertEqual(sum(b["minutes"] for b in self.make("full", sheet_open=True)), 90)
+
     def test_every_number_of_minutes_is_used_and_never_exceeded(self):
         histories = ([], [study(-1, ("teach", "grammar", 6))], [study(-1, ("sheet", "writing", 8))])
         for minutes in range(1, 91):
@@ -280,8 +334,41 @@ class FirstWeeksTests(unittest.TestCase):
             return plan.new_words({**self.state, **options.pop("state", {})}, [study(offset - 1, ("reviews", None, spent))],
                                   day(offset), minutes, **options)
         self.assertEqual([words(3), words(13), words(14), words(20, spent=15)], [5, 5, 7, 5])
-        self.assertEqual([words(20, minutes=2), words(20, minutes=0), words(20, due=60), words(20, state={"returning": True})],
+        self.assertEqual([words(20, minutes=2), words(20, minutes=0), words(20, due=70), words(20, state={"returning": True})],
                          [2, 0, 0, 0])
+        self.assertEqual([words(20, due=99, per_day=10), words(20, due=100, per_day=10)], [7, 0])    # 70 is an ordinary day there
+
+    def test_a_second_session_gets_the_words_the_first_one_left(self):
+        def words(taught, minutes=5):
+            return plan.new_words(self.state, [], day(3), minutes, taught=taught)
+        self.assertEqual([words(0), words(2), words(5), words(9), words(1, minutes=2), words(2, minutes=2)], [5, 3, 0, 0, 1, 0])
+
+    def test_a_second_session_practises_the_point_of_the_first(self):
+        made = self.make("normal")
+        name = next(b["item"][0] for b in made if b["kind"] == "teach")
+        plan.introduce(self.state, name, START)
+        again = next(b for b in self.make("normal") if b.get("skill") == "grammar")
+        self.assertEqual((again["kind"], again["item"]), ("practise", [name]))
+        self.assertIn("teach", [b["kind"] for b in self.make("normal", today=day(1))])
+
+    def test_extra_words_have_a_limit_for_the_day_and_come_only_when_nothing_speaks_against_it(self):
+        fine = {"taught": 5, "missed": 0, "due": 0, "waiting": 5, "per_day": 10}
+
+        def more(sessions=(), state=(), **changes):
+            return plan.more_words({**self.state, **dict(state)}, list(sessions), day(3), **{**fine, **changes})
+        self.assertEqual(more(), (5, ""))
+        self.assertEqual([more(**change)[0] for change in ({"missed": 1}, {"taught": 8}, {"waiting": 17}, {"taught": 3})], [5, 2, 3, 5])
+        for change, reason in (({"missed": 2}, "did not come back"), ({"taught": 10}, "taught already"), ({"due": 3}, "still due"),
+                               ({"due": 200}, "come first"), ({"due": None}, "could not be read"), ({"waiting": 20}, "20 cards wait"),
+                               ({"state": {"returning": True}}, "come first"),
+                               ({"sessions": [study(2, ("reviews", None, 14))]}, "too much of the lessons")):
+            count, why = more(**change)
+            self.assertEqual(count, 0, change)
+            self.assertIn(reason, why)
+        self.assertEqual(more(sessions=[study(2, ("reviews", None, 20), ("task", "reading", 40))])[0], 5)       # a third of an hour is fine
+        self.state["first_weeks"]["ended"] = day(2).isoformat()        # from now on the daily words come without a lesson
+        self.assertEqual([more(taught=n, waiting=200)[0] for n in (10, 13, 15)], [5, 2, 0])
+        self.assertIn("still waiting", more(taught=6, waiting=200, still_new=4)[1])
 
     def test_the_check_needs_both_numbers_or_six_weeks(self):
         for name in ("a", "b", "c"):

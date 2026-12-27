@@ -8,6 +8,10 @@ A conversation with a goal. Arguments: a scene in the learner's words, `voice`, 
 2. If the learner named no scene, offer two that need what was taught lately. Good scenes have a goal and a surprise: a café that is out of what you want, a landlord who has a rule, an office hour with a professor.
 3. Say who you are, who they are, how polite the two are with each other, and what counts as done.
 
+## In the first weeks
+
+`session.py progress` prints a line "First weeks, since …" while that phase runs. During it, never ask for typed answers in the target language. Keep it short: four to six turns with words and patterns that were taught, given first. They answer by choosing, aloud, in their own language, or by hand with a photo. What they say aloud you cannot check. Skip **Typed** and **By voice**, and end with one thing they can say now.
+
 ## Typed
 
 - Stay in the role and in the target language. One or two short sentences per turn, with words the learner can follow.

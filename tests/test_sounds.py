@@ -5,8 +5,11 @@ import datetime as dt
 import http.client
 import io
 import json
+import os
 import random
 import socket
+import subprocess
+import sys
 import threading
 import unittest
 import urllib.error
@@ -14,7 +17,7 @@ import wave
 from pathlib import Path
 from unittest import mock
 
-from tests import SOUNDS, fresh_root, tool, write_input
+from tests import REPO, SOUNDS, fresh_root, tool, write_input
 from tools import audio, packs, practice, sounds, store
 
 GROUP = SOUNDS["sets"][0]
@@ -185,6 +188,19 @@ class AudioTests(unittest.TestCase):
             with self.assertRaises(audio.AudioError):
                 audio.speech(self.pack, "a much longer sentence")
         call.assert_not_called()
+
+    def test_two_programs_count_their_use_together(self):
+        held = audio._month_file().with_suffix(".lock")
+        with store.only_one(held), mock.patch.object(store, "LOCK_WAIT", 0.05), mock.patch("sys.stderr"), \
+                mock.patch.object(audio, "_call") as call, self.assertRaisesRegex(audio.AudioError, "another program"):
+            audio.speech(self.pack, "pero")
+        call.assert_not_called()
+        self.assertFalse(held.exists())
+        script = "from tools import audio\nfor _ in range(20): audio._spend(characters=1)"
+        running = [subprocess.Popen([sys.executable, "-c", script], cwd=REPO, env={**os.environ, "TUTOR_ROOT": str(self.root)})
+                   for _ in range(3)]
+        self.assertEqual([one.wait(timeout=60) for one in running], [0, 0, 0])
+        self.assertEqual(audio.usage()["characters"], 60)
 
     def test_only_short_16k_clips_are_sent(self):
         for bad in (b"not audio", clip(rate=44100), clip(seconds=40), clip(seconds=0.05), clip(channels=2)):
@@ -435,10 +451,14 @@ class ServerTests(unittest.TestCase):
         with mock.patch.object(store, "LOCK_WAIT", 0.05), mock.patch("sys.stderr"):
             with store.lock("xx"):
                 self.assertEqual(self.ask("POST", "/api/result", done)[0], 503)
-                self.assertEqual(self.ask("POST", "/api/time", '{"minutes": 5}')[0], 503)
+                self.assertEqual(self.ask("POST", "/api/time", '{"minutes": 5}')[0], 200)      # the page may close now
             self.assertEqual(self.ask("POST", "/api/result", done)[0], 200)
-            self.assertEqual(self.ask("POST", "/api/time", '{"minutes": 5}')[0], 200)
-        self.assertEqual(store.read_lines(self.root / "learner/xx/sessions.jsonl")[0]["minutes"], 5)
+            trainer = self.server.RequestHandlerClass.trainer
+            self.assertTrue(trainer.later.daemon)
+            trainer.later.cancel()
+            self.assertTrue(trainer.save_time())
+            self.assertTrue(trainer.save_time())
+        self.assertEqual([line["minutes"] for line in store.read_lines(self.root / "learner/xx/sessions.jsonl")], [5])
 
     def test_a_second_trainer_cannot_share_the_port(self):
         with self.assertRaises(OSError):

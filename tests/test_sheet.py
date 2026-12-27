@@ -166,9 +166,80 @@ class FirstWeeksSessionTests(unittest.TestCase):
         self.assertEqual((view["first_weeks"]["week"], view["first_weeks"]["new_words"]), (1, 5))
 
     def test_reviews_and_a_pause_come_before_new_words(self):
-        self.assertEqual(self.start("2026-12-23", due=80, new_per_day=7)["first_weeks"]["new_words"], 0)
+        self.assertEqual(self.start("2026-12-23", due=80, late=3, new_per_day=7)["first_weeks"]["new_words"], 0)
         self.assertEqual(self.start("2026-12-23", due=5, new_per_day=0)["first_weeks"]["new_words"], 0)
         self.assertEqual(self.start("2026-12-23", due=5, new_per_day=7)["first_weeks"]["new_words"], 5)
+
+    def cards(self, *cards, **queue):
+        store.write_json(self.root / "learner/xx/cards.json", {"format": 1, "ready": None, "cards": [
+            {"key": f"xx:{word}", "word": word, "meaning": word.upper(), "added": added, **more} for word, added, more in cards], **queue})
+
+    def test_a_second_session_the_same_day_starts_from_what_was_taught(self):
+        self.cards(("uno", "2026-12-23", {"from": "core", "taught": True}), ("dos", "2026-12-23", {"from": "mine"}),
+                   ("tres", "2026-12-23", {"from": "core"}), ("viejo", "2026-12-22", {"from": "mine"}))
+        view = self.start("2026-12-23", due=0, new_per_day=10)["first_weeks"]
+        self.assertEqual((view["taught_today"], view["new_words"]), (2, 3))
+
+    def test_more_words_are_a_question_to_the_tool(self):
+        self.start("2026-12-23")
+        self.assertIn("come first", self.run_tool("more-words", "--date", "2026-12-23"))
+        self.cards(*((f"palabra{n}", "2026-12-23", {"from": "core", "taught": True}) for n in "abcde"))
+
+        def ask(missed, **anki):
+            with mock.patch.object(session, "anki_view", lambda lang: {"reachable": True, "new_per_day": 10, "usual_per_day": 10, **anki}):
+                return self.run_tool("more-words", "--missed", str(missed), "--date", "2026-12-23")
+        shown = self.run_tool("more-words", "--date", "2026-12-23")
+        self.assertIn("palabraa", shown)
+        self.assertIn("palabrae", shown)
+        self.assertIn("up to 5 more words", ask(1, due=0, unseen=5, waiting_to_send=0))
+        self.assertIn("up to 2 more words", ask(1, due=0, unseen=15, waiting_to_send=3))
+        self.assertIn("did not come back", ask(2, due=0, unseen=5))
+        self.assertIn("paused", ask(0, due=0, unseen=5, new_per_day=0))
+        self.assertIn("invalid", self.run_tool("more-words", "--missed", "-1", "--date", "2026-12-23", ok=False))
+        self.run_tool("first-weeks", "off", "--date", "2026-12-23")
+        self.assertIn("Increase today's new card limit > 3", ask(0, due=0, unseen=90, new_today=0, new_seen_today=12))
+        with mock.patch.object(session, "anki_view", lambda lang: {"reachable": True, "new_words_today": ["nuevo = new"]}):
+            self.assertIn("nuevo = new", self.run_tool("more-words", "--date", "2026-12-23"))
+        self.assertIn("could not be read", self.run_tool("more-words", "--date", "2026-12-23"))
+
+    def test_a_pause_and_the_learners_number_are_known_while_anki_is_closed(self):
+        self.cards(per_day=15, paused=True)
+        with mock.patch.object(store, "ROOT", self.root):
+            view = session.anki_view("xx")
+        self.assertEqual((view["reachable"], view["usual_per_day"], view["new_per_day"]), (False, 15, 0))
+        del view["reachable"]
+        self.assertEqual(self.start("2026-12-23", **view)["first_weeks"]["new_words"], 0)
+
+    def test_reviews_that_piled_up_during_a_pause_change_the_rest_of_the_plan(self):
+        self.start("2026-12-23", due=5, late=0)
+        self.run_tool("block", "1", "--date", "2026-12-23")
+        view = self.start("2026-12-23", due=130, late=120, usual_per_day=10)
+        self.assertTrue(view["light_mode"])
+        self.assertEqual([(b["kind"], b.get("done", False)) for b in view["blocks"]][:2], [("recall", True), ("reviews", False)])
+        self.assertFalse({"words", "teach"} & {b["kind"] for b in view["blocks"]})
+        self.assertEqual(view["first_weeks"]["new_words"], 0)
+
+    def test_reviews_that_pile_up_after_the_reviews_block_come_again(self):
+        self.start("2026-12-23", due=5, late=0)
+        self.run_tool("block", "2", "--date", "2026-12-23")
+        write_input(self.root, {"next": "teach the plural"})
+        self.run_tool("save", "--values", "--date", "2026-12-23")
+        view = self.start("2026-12-23", "--minutes", "10", due=130, late=120, usual_per_day=10)
+        self.assertEqual([(b["kind"], b.get("done", False)) for b in view["blocks"]], [("reviews", True), ("reviews", False)])
+        self.assertNotIn("continue_from", view)
+
+    def test_a_day_with_room_for_reviews_only_has_no_check(self):
+        self.assertNotIn("check", self.start("2027-02-05", "--minutes", "10", due=5)["first_weeks"])
+        self.close("2027-02-05")
+        self.assertEqual(self.start("2027-02-06", due=5)["first_weeks"]["check"], "time")
+
+    def test_the_pace_is_told_in_the_minutes_of_the_first_weeks(self):
+        self.assertIn("now 48 minutes", self.run_tool("pace", "raise", "--date", "2026-12-24"))
+
+    def test_coming_back_for_a_short_rest_uses_the_minutes_of_the_first_weeks(self):
+        self.start("2026-12-23")
+        view = self.start("2026-12-23", "--length", "short")
+        self.assertIn(sum(b["minutes"] for b in view["blocks"]), (13, 14, 15))      # never the 20 of a later short day
 
     def test_the_words_of_the_last_days_are_known_with_anki_closed(self):
         cards = [{"key": f"xx:{w}", "word": w, "meaning": w.upper(), "from": "core", "added": added}

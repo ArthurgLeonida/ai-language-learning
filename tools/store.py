@@ -23,6 +23,7 @@ ROOT = Path(os.environ.get("TUTOR_ROOT") or REPO)
 CODE = re.compile(r"[a-z]{2,3}(?:-[a-z0-9]{2,8})?")
 INPUT = "input.json"
 LOCK_WAIT = 5.0
+DAY_STARTS = 4       # o'clock. Anki's day starts then too, unless the learner changed that in Anki
 
 
 def utf8():
@@ -166,8 +167,14 @@ def add_line(path, value):
 def lock(lang):
     """Let one program at a time change a language's files, from either assistant."""
     folder = learner_dir(lang)
-    folder.mkdir(parents=True, exist_ok=True)
-    path = folder / ".lock"
+    with only_one(folder / ".lock"):
+        yield folder
+
+
+@contextmanager
+def only_one(path):
+    """Hold a lock file while something is read, changed and written again. It works between programs, not only threads."""
+    path.parent.mkdir(parents=True, exist_ok=True)
     deadline = time.monotonic() + LOCK_WAIT
     while True:
         try:
@@ -175,13 +182,13 @@ def lock(lang):
             break
         except (FileExistsError, PermissionError):
             if time.monotonic() > deadline:
-                fail(f"another program is writing to learner/{lang}/. Wait for it to finish. "
+                fail(f"another program is writing to {path.parent}. Wait for it to finish. "
                      f"If nothing else is running, delete {path}")
             time.sleep(0.05)
     try:
         with stream:
             stream.write(str(os.getpid()))
-        yield folder
+        yield
     finally:
         remove(path, "Delete it by hand before the next command.")
 
@@ -226,9 +233,14 @@ def text(data, key, limit=2000, required=True):
     return value.strip()
 
 
+def study_day(now=None):
+    """Today, for studying. A lesson after midnight still belongs to the evening before, as in Anki."""
+    return ((now or dt.datetime.now()) - dt.timedelta(hours=DAY_STARTS)).date()
+
+
 def day(given=None):
     if not given:
-        return dt.date.today()
+        return study_day()
     try:
         return dt.date.fromisoformat(given)
     except ValueError:

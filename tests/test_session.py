@@ -1,12 +1,13 @@
 """The session tool as the tutor uses it: separate processes, real files, other scripts."""
 
+import datetime as dt
 import json
 import unittest
 from pathlib import Path
 from unittest import mock
 
 from tests import fresh_root, process, tool, write_input
-from tools import store
+from tools import anki, plan, session, store
 
 HANGUL = "국물이 뜨거워요. “아주” 뜨거워요! 100% ^^ 'ção'"
 
@@ -185,6 +186,69 @@ class SessionTests(unittest.TestCase):
         write_input(self.root, {"note": "The learner's whole text"})
         self.run_tool("log", "can-do", "--minutes", "10", "--values", "--date", "2026-12-23")
         self.assertEqual(self.start("2026-12-24")["last_note"], "ok")
+
+    def test_class_hours_and_practice_tests_are_kept(self):
+        self.run_tool("log", "class", "--minutes", "120", "--skill", "listening", "--date", "2026-12-23")
+        self.assertIn('"note" must be text', self.run_tool("log", "practice-test", "--minutes", "100", "--date", "2026-12-23", ok=False))
+        self.assertIn("No practice test yet. Take one.", self.month(practice_tests="Take one."))
+        write_input(self.root, {"note": "Level 1 paper: 130 of 200"})
+        self.run_tool("log", "practice-test", "--minutes", "100", "--values", "--date", "2026-12-23")
+        shown = self.month(practice_tests="Take one.")
+        self.assertIn("Practice test 2026-12-23: Level 1 paper: 130 of 200", shown)
+        self.assertNotIn("Take one.", shown)
+        self.assertNotIn("last_note", self.start("2026-12-24"))          # a score is not a plan for the next session
+
+    def month(self, **exams):
+        file = self.root / "languages/xx/exams.json"
+        file.write_text(json.dumps({**json.loads(file.read_text(encoding="utf-8")), **exams}), encoding="utf-8")
+        return self.run_tool("progress", "--month", "--date", "2026-12-24")
+
+    def test_a_log_that_was_interrupted_counts_once(self):
+        def log(minutes="10"):
+            write_input(self.root, {"note": f"{HANGUL} "})
+            return self.run_tool("log", "can-do", "--minutes", minutes, "--values", "--date", "2026-12-23")
+
+        def lines():
+            return [json.loads(line) for line in self.file("sessions.jsonl").splitlines()]
+        path = self.root / "learner/xx/sessions.jsonl"
+        path.write_text("", encoding="utf-8")
+        for number, (where, name) in enumerate(((session, "save"), (store, "add_line"), (store, "used")), start=1):
+            with mock.patch.object(where, name, side_effect=OSError), self.assertRaises(OSError):
+                log()
+            log()                                        # the same command again
+            self.assertEqual(len(lines()), number, name)
+        with mock.patch.object(store, "add_line", side_effect=OSError), self.assertRaises(OSError):
+            log("20")
+        self.assertEqual(len(lines()), 3)
+        self.start("2026-12-24")                         # nobody tried again, and it still counts
+        self.assertFalse((self.root / "learner/xx/input.json").exists())      # so a late second try cannot count it twice
+        self.assertEqual([(line["minutes"], line["note"]) for line in lines()][3:], [(20, HANGUL)])
+        with mock.patch.object(store, "add_line", side_effect=OSError), self.assertRaises(OSError):
+            log("30")
+        write_input(self.root, {"next": "something else"})
+        self.start("2026-12-24")
+        self.assertTrue((self.root / "learner/xx/input.json").exists())       # prepared for another command
+        state = json.loads(self.file("state.json"))
+        self.assertEqual((state["can_do_checked"], "logging" in state), ("2026-12-23", False))
+
+    def test_a_pack_with_little_left_says_so_in_time(self):
+        self.assertEqual(self.start("2026-12-23")["pack_running_low"], {"written_grammar_lessons_left": 4})        # an outline is no lesson
+        core = [{"key": f"xx:{n}", "word": "palabra", "meaning": "word"} for n in range(session.DAYS_AHEAD * plan.PACE)]
+        with mock.patch.object(session, "POINTS_LOW", 1), mock.patch.object(anki, "core_cards", lambda pack: core):
+            self.assertNotIn("pack_running_low", self.start("2026-12-23"))
+            core.pop()
+            self.assertEqual(self.start("2026-12-23")["pack_running_low"], {"core_words_left": 293})
+            self.assertIn("running low: 293 core words left", self.run_tool("progress", "--month", "--date", "2026-12-23"))
+
+    def test_the_day_ends_at_four_in_the_morning_as_in_anki(self):
+        self.assertEqual([store.study_day(dt.datetime(2027, 1, 1, *time)).isoformat() for time in ((0, 30), (3, 59), (4, 0), (23, 59))],
+                         ["2026-12-31", "2026-12-31", "2027-01-01", "2027-01-01"])
+
+    def test_a_break_for_ten_minutes_has_no_monthly_check(self):
+        for name in ("gender", "plural"):
+            self.run_tool("taught", name, "--date", "2026-12-23")
+        self.assertNotIn("can_do_check_due", self.start("2027-01-25", "--minutes", "10"))
+        self.assertTrue(self.start("2027-01-26").get("can_do_check_due"))
 
     def test_a_key_the_command_does_not_know_is_refused_and_kept(self):
         write_input(self.root, {"text": "My whole can-do text"})

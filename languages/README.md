@@ -27,9 +27,33 @@ One folder per language, named with its code (`ko`, `ja`, `es`, `pt-br`). The co
 
 ## path.json
 
-`points` is a list in teaching order. Each point has `id`, `level`, `form`, `meaning`, `examples` (`text`, `meaning`), and as needed `rule` (how to build it), `watch` (common mistakes), `needs` (ids that come before), `confusable` (ids to contrast), `official` (its number in an official list) and `dictionary` (its entry in the pack's dictionary). `"outline": true` marks a point that has no lesson yet. `can_do` lists tasks with the points they need.
+`points` is a list in teaching order. Each point has `id`, `level`, `form`, `meaning`, `examples` (`text`, `meaning`), and as needed `rule` (how to build it), `watch` (common mistakes), `needs` (ids that come before), `confusable` (ids to contrast), `official` (its number in an official list) and `dictionary` (its entry in the pack's dictionary). `"outline": true` marks a point that has no lesson yet. `register` names the politeness level of the examples when it is not the usual one. `can_do` lists tasks with the points they need, in rising order.
 
 Order the points by what lets the learner say something true about their life soonest, and compare the order with two established courses. Write the explanations yourself. Do not copy a course.
+
+## Keeping a pack ahead of the learner
+
+A pack should hold what the learner needs for the next six weeks. `session.py start` and `session.py progress --month` say `pack_running_low` when less is left: 42 days of core words at the learner's own number, or 24 written grammar lessons, which is four a week. Then write more, outside a lesson, on a branch. Six weeks is our own margin.
+
+**Core words**
+
+1. Take candidates from an official or a frequency list, in order of use. For Korean: `python languages/ko/more_words.py --count 60 --level B` prints them with their senses. Level B is where the beginner list ends.
+2. For each word choose the one sense a learner meets most. It is often not the first one. Write a short meaning, and pick one of the dictionary's own examples, word for word.
+3. Keep related words apart: not two colours or two opposites within about ten words.
+4. A second reader checks sense, meaning and translation without seeing the first reader's doubts. Another model is fine. Disagreements go to the dictionary.
+5. `python tools/packs.py validate --lang <code>` and the tests must pass. They run every card through the same checks as a lesson does.
+
+**Grammar lessons**
+
+1. Take the next outlines in order, five to ten at a time. When fewer than ten outlines are left, outline the next level first: take its points from the official curriculum of the language if there is one, compare two established courses, and add `needs`, `confusable` and can-do tasks.
+2. Read the dictionary's entry and its examples (`python tools/packs.py lookup`), then write `rule` (how to build it, when to use it), two or three `examples` with words already taught, and `watch` (the one mistake to expect, or the difference from its neighbour). Remove `"outline"`.
+3. Have a second reader check it, as above. Then validate.
+
+Write in blocks of a few hundred words and about twenty lessons. At 10 words a day, 300 words last a month.
+
+## exams.json
+
+`dates` and `sources` are read by the tools. `practice_tests` is one or two sentences on which official past papers to use, how long they take and from when on. The monthly look shows it until the first practice test is logged.
 
 ## sounds.json
 

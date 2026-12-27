@@ -14,7 +14,7 @@ You need Python 3.9 or newer, and Claude Code or Codex. For words, add [Anki](ht
 
 | In chat | Claude Code | Codex | What it does |
 |---|---|---|---|
-| `tutor study [short\|normal\|long]` | `/study` | `$tutor study` | The daily session. A short day is 15–20 minutes |
+| `tutor study [short\|normal\|long\|full]` | `/study` | `$tutor study` | The daily session. A short day is 15–20 minutes, a full one 90–120 |
 | `tutor talk [scene]` | `/talk` | `$tutor talk` | A role-play with a goal, typed or by voice, then a debrief |
 | `tutor sounds` | `/sounds` | `$tutor sounds` | The practice page for hearing and saying sounds |
 | `tutor progress [month]` | `/progress` | `$tutor progress` | Active days, what holds, coming dates. Once a month, a real check |
@@ -31,7 +31,8 @@ Use one assistant at a time. Both read the same files, so a session you pause in
 - **After that a session has a fixed shape:** Anki, a short recall, one focus, a small real task, a close. The focus goes to what you practised least.
 - **A grammar point counts as learned** when you use it by yourself, a week or more later.
 - **Missed days are fine.** After a break the reviews come first and nothing new is added until they are clear.
-- **You decide the pace.** The tutor asks every two weeks whether you have more time. It never adds time by itself.
+- **You decide the pace.** The tutor asks every two weeks whether you have more time. It never adds time by itself. You also choose how many new words come each day, and on a day with energy you can ask for more: if today's words are still there and the reviews are done, you get up to five extra.
+- **A study day ends at four in the morning,** as in Anki. A lesson after midnight belongs to the evening before.
 
 The reasons, with sources and how strong each one is, are in [tutor/research.md](tutor/research.md).
 
@@ -94,6 +95,10 @@ This opens the internet for every command in that session. On macOS or Linux, Co
 - If you add an Azure key: the words, sentences and clips that go to Azure.
 
 Without a key, the page reads lesson sentences with the browser's own voice. In Chrome that is often an online voice from Google, which then receives the sentence.
+
+## What the Korean pack holds
+
+About 1,850 core words, which cover almost all of the official beginner list, and grammar lessons for levels 1 and 2. Levels 3 and 4 are outlined: every pattern of the official list has its place, but its lesson is written shortly before you get there. Level 5 has no lessons here yet. The official list this pack uses ends at level 4, but the [national curriculum](https://klp.korean.go.kr/kcenter/attach/download.do?attachSeq=63090#page=59) also has 56 grammar points each for levels 5 and 6, and these can guide the next part. The tutor says when a pack is running low, and [languages/README.md](languages/README.md) says how to write more.
 
 ## Development
 

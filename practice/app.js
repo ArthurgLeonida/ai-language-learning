@@ -12,6 +12,7 @@ let keys = {};
 let player = null;
 let active = 0;          // milliseconds of real use, for the study log
 let lastTouch = 0;
+let timeLater = null;    // the next try to report the minutes, when the last one failed
 let inLesson = false;    // the tutor counts the time of a lesson, so the page must not count it again
 
 // ---------------------------------------------------------------- small tools
@@ -118,9 +119,16 @@ function touch() {
   lastTouch = now;
 }
 
-function sendTime() {
+/** Reports the whole visit so far, so sending it twice counts once. The program keeps the minutes until they are saved. */
+function sendTime(tries = 5) {
+  clearTimeout(timeLater);
   fetch("/api/time", { method: "POST", keepalive: true, headers: { "X-Practice": token, "Content-Type": "application/json" },
-    body: JSON.stringify({ visit, minutes: active / 60000 }) }).catch(() => {});
+    body: JSON.stringify({ visit, minutes: active / 60000 }) })
+    .then((reply) => { if (!reply.ok) throw new Error(`answer ${reply.status}`); })
+    .catch(() => {
+      if (tries > 1) timeLater = setTimeout(() => sendTime(tries - 1), 3000);
+      else say("Your minutes could not be saved. Tell the tutor how long you practised.");
+    });
 }
 
 document.addEventListener("keydown", (event) => {
@@ -381,10 +389,11 @@ function sayAll(title, words, sentences) {
     let recorder = null;
     let starting = false;
     let gone = false;
+    let take = 0;             // counts the recordings, so that a late score is never shown for the next one
     quit = () => { gone = true; recorder?.stop(); };
     const model = (speed = 1) => (now.clip || !sentences ? play(clip(now.clip), speed)
       : readAloud(now.word, now.voice === 2, speed));
-    const own = () => mine && play(mine.url);
+    const own = () => mine && !recorder && !starting && play(mine.url);
 
     const record = make("button", { class: "main", onclick: toggle });
     const listenOwn = make("button", { disabled: true, onclick: own }, "Play mine ", make("kbd", { text: "M" }));
@@ -401,6 +410,13 @@ function sayAll(title, words, sentences) {
         ...(!hidden && now.meaning ? [make("p", { text: now.meaning })] : []));
     }
 
+    /** The last recording can be played and scored only while no new one is being made. */
+    function ready() {
+      const busy = !mine || Boolean(recorder) || starting;
+      listenOwn.disabled = busy;
+      if (score) score.disabled = busy;
+    }
+
     function label(on) {
       record.replaceChildren(on ? "Stop " : "Record ", make("kbd", { text: "R" }));
       record.classList.toggle("recording", on);
@@ -410,6 +426,8 @@ function sayAll(title, words, sentences) {
       if (recorder) { recorder.stop(); return; }
       if (starting) return;
       starting = true;
+      take += 1;
+      ready();
       verdict.textContent = "";
       hush();
       try {
@@ -417,35 +435,37 @@ function sayAll(title, words, sentences) {
       } catch {
         if (!gone) say("The microphone is blocked. Allow it for this page in the browser's address bar.");
         return;
-      } finally { starting = false; }
+      } finally { starting = false; ready(); }
       if (gone) { recorder.stop(); return; }
       label(true);
       const taken = await recorder.done;
       recorder = null;
       if (gone) return;
       label(false);
+      ready();
       if (!taken) { say("Nothing was recorded. Try again a little closer to the microphone."); return; }
       if (mine) URL.revokeObjectURL(mine.url);
       mine = taken;
-      listenOwn.disabled = false;
-      if (score) score.disabled = false;
+      ready();
       own();
     }
 
     async function send() {
       if (!mine || score.disabled) return;
+      const scored = take;
       score.disabled = true;
       verdict.textContent = "Scoring…";
       try {
         const result = await api(`/api/score?word=${encodeURIComponent(now.word)}`,
           { method: "POST", body: mine.wav, headers: { "Content-Type": "audio/wav" } });
+        if (scored !== take) return;
         const heard = result.heard ? ` It heard “${result.heard}”.` : " It heard nothing it knew.";
         const said = result.understood == null ? "" : result.understood ? "Understood." : "Not understood.";
         verdict.textContent = (said + heard).trim()
           + (result.unclear?.length ? ` Least clear: ${result.unclear.join(", ")}.` : "")
           + (result.accuracy != null ? ` Accuracy ${Math.round(result.accuracy)} of 100.` : "");
-      } catch (error) { verdict.textContent = error.message; }
-      score.disabled = false;
+      } catch (error) { if (scored === take) verdict.textContent = error.message; }
+      if (scored === take) ready();
     }
 
     const move = (step) => () => {

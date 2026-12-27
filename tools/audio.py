@@ -18,6 +18,7 @@ import argparse
 import base64
 import collections
 import concurrent.futures
+import contextlib
 import datetime as dt
 import hashlib
 import http.client
@@ -106,10 +107,20 @@ def usage(month=None):
     return saved.get(month, {"characters": 0, "seconds": 0})
 
 
+@contextlib.contextmanager
+def _only_program():
+    """The practice page and a push can both use Azure at the same time, and both count here."""
+    try:
+        with store.only_one(_month_file().with_suffix(".lock")):
+            yield
+    except SystemExit:
+        raise AudioError("another program is counting Azure's allowance, so nothing was sent; try again") from None
+
+
 def _spend(characters=0, seconds=0):
     """Count before sending, so a failed call can only make the count too high."""
     month = dt.date.today().strftime("%Y-%m")
-    with _counting:
+    with _counting, _only_program():
         saved = store.read_json(_month_file(), {})
         now = saved.get(month, {"characters": 0, "seconds": 0})
         if now["characters"] + characters > MAX_CHARACTERS or now["seconds"] + seconds > MAX_SECONDS:

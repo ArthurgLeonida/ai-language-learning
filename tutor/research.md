@@ -18,7 +18,12 @@ Each rule has a source and a strength. Checked in December 2026 by one search an
 | Glosses in a language you know well | 45% of words learned with glosses, 27% without. First-language glosses did best ([Yanagisawa et al. 2020](https://doi.org/10.1017/s0272263119000688)). For Korean we use English: it was the learner's choice, and the dictionary has no Portuguese | Strong, except our use of English |
 | Keep related words apart | Sets of colours or body parts cause more mix-ups. Spacing them did not repair it, so the second word should wait until the first is firm ([2018](https://doi.org/10.1017/s0272263118000219), [2022](https://doi.org/10.3389/fpsyg.2022.997951)) | Some |
 | Merge the exam list with everyday spoken words | Official beginner lists covered 43–46% of real speech; spoken lists of the same size 62–69% ([preprint](https://doi.org/10.5281/zenodo.24925497), not reviewed) | Some |
-| One card per word, 7 new words a day | Three cards per word would triple the reviews. Seven a day means roughly 50 reviews a day, 8–12 minutes | Judgement |
+| One card per word | Three cards per word would triple the reviews | Judgement |
+| The learner chooses the number of new words. 10 a day is the usual start after the first weeks | Our own simulation of Anki's FSRS scheduler (default weights, 90% wanted recall, one day in seven missed, 8 seconds a review and 25 for a new card). Minutes a day after three and nine months: 7 words 8 and 11, 10 words 11 and 15, 15 words 17 and 23. It says nothing about how well the words stick in this learner | Judgement |
+| Stay at 10 until it is really used up, then 12, then 2 or 3 more at a time, with four weeks between two steps. 20 to 25 only with many hours a day | The reviews of a new number arrive over about a month, so a quick second step hides the first. The numbers themselves are ours | Judgement |
+| Up to 5 extra words a day on request: at most one of today's words missed, no review due, no light mode, reviews not too long, and in the first weeks no more than two days of cards waiting | It leaves room for a day with energy and makes a pile of reviews less likely. These limits are a start. Check them against the real review minutes and what is still known later | Judgement |
+| Light mode when about a day and a half of reviews was left over, not at a fixed number due | At 15 new words a day, 100 due cards are an ordinary day | Judgement |
+| The day ends at 4 a.m. | Anki's default. With two different days, a lesson after midnight taught a second set of words that Anki would not show | Practical |
 | No romanization | It did not help beginners' word learning in Japanese ([Okuyama 2007](https://doi.org/10.1558/cj.v24i2.355-379)), and it hides Korean sounds | Some |
 
 ## The first weeks
@@ -89,6 +94,12 @@ Korean details and the notes for Portuguese speakers are in `languages/ko/l1-pt-
 A fresh Claude (Opus 5.6) corrected 52 short sentences without a dictionary: 40 with one planted error each (particles, endings, irregular verbs, counters, politeness, connectors, modifiers, word choice) and 12 correct ones. It repaired all 40 as the key expected and changed none of the 12.
 
 What this does not show: another Claude wrote the sentences and the key, the errors were textbook errors, and none was about style. It called all 40 corrections *certain*, so the test says nothing about how good the labels *likely* and *ask a native* are. The labels in `method.md` therefore stay as they are: *certain* only where a rule or the dictionary covers it. Repeat the test with your own corrected texts once a teacher or a Korean friend has checked some.
+
+## How far the words reach
+
+The [International Standard Curriculum for Korean](https://klp.korean.go.kr/kcenter/attach/download.do?attachSeq=63090#page=58) (page 58) counts 3,490 words up to level 3, 5,690 up to level 4 and 8,055 up to level 5, of 10,635. At 10 new words a day from the end of 2026, the simulation reaches about 3,300 by mid-January 2028. With 10, later 15 and then 25 a day it reaches about 5,700. That is 10 a day until the end of March 2027, 15 until the end of August and 25 after that, with one day in seven missed and no extra words. That is an optimistic picture, faster than the steps in `method.md`.
+
+These totals are for planning. They are not conditions of the exam, and a card that was met is not yet a word that is known. Level 5 would very likely need many more words from class, reading and listening, and practice for the exam itself. The simulation cannot say which level the learner will reach.
 
 ## The plan for this learner
 

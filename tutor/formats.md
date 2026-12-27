@@ -25,6 +25,9 @@ Sentences travel through `learner/<lang>/input.json`, because shells change acce
 // session.py attempt <point> pass --values      session.py log talk --minutes 10 --values
 {"evidence": "저는 커피를 마셔요."}                 {"note": "Café scene. Missed: how to say 'to go'"}
 
+// session.py log practice-test --minutes 100 --values        the note is required; class hours: log class --minutes 120
+{"note": "TOPIK I, 83rd, whole paper: listening 62, reading 71. Ran out of time in reading."}
+
 // session.py error --values
 {"wrote": "저는 커피를 좋아요.", "better": "저는 커피를 좋아해요.",
  "why": "좋아하다 takes 를; 좋다 takes 가", "sure": "certain", "point": "object"}
@@ -60,6 +63,8 @@ Sentences travel through `learner/<lang>/input.json`, because shells change acce
 
 (The comments above are not part of the JSON.)
 
+What the learner did is saved under the study day. It ends at four in the morning, as in Anki, so a lesson at one o'clock at night belongs to the day before. The tools do this by themselves. Exam dates, deadlines and planned periods are ordinary calendar dates.
+
 `minutes_a_day` is the average over all seven days, so the forecast stays honest: five 40-minute days a week are 29. When a date moves, give the new `end` too, or `null` if it has none. `"date": null` takes a cancelled event off the list.
 
 On a sheet, `old` marks what was taught on an earlier day, and `read` is what the learner confirmed that they wrote. `unclear` means that it could not be read, and it never counts as a miss. The tool refuses a sheet that shows one of its own answers.
@@ -87,7 +92,7 @@ The tool refuses a card if the word is missing from the example, if the spelling
 | `state.json` | Goal, pace, grammar points and their tries, the open session |
 | `sessions.jsonl` | One line per session or activity |
 | `errors.json` | Mistakes worth meeting again |
-| `cards.json` | Every card, and whether Anki has it |
+| `cards.json` | Every card, and whether Anki has it. `taught` marks core words from a lesson. Also the learner's number of new words a day and the numbers of the decks that `setup` made |
 | `sounds.jsonl` | Results of the listening rounds |
 | `sheets.json` | Every exercise sheet with its answers and results |
 | `sheets/` | The PDFs to fill in. Finished ones may go here too |

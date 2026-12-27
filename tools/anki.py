@@ -8,7 +8,9 @@ depends on it.
     python tools/anki.py check
     python tools/anki.py setup                    create the deck, its settings and the card type
     python tools/anki.py next [--count 5]         show the next core words, to teach them before Anki asks for them
-    python tools/anki.py core [--count 100]       queue the next block of core words
+    python tools/anki.py core [--count 100] [--known <word> ...]
+                                                  queue the next block of core words; --known names those the learner
+                                                  knew before the lesson, which get a card and do not count as taught
     python tools/anki.py add --values             queue words from a lesson: {"cards": [{...}]}
     python tools/anki.py list [--all]             show what is waiting
     python tools/anki.py drop <key>               take a waiting card out again
@@ -18,7 +20,7 @@ depends on it.
     python tools/anki.py sound [--limit N]        add missing sound to cards that were already sent
     python tools/anki.py update <key> --values    preview a change to a sent card
     python tools/anki.py update <key> --values --apply <token>
-    python tools/anki.py new-per-day <N>          0 pauses new words after a break
+    python tools/anki.py new-per-day <N|on>       0 pauses new words after a break, on brings the learner's number back
     python tools/anki.py known                    words that are holding, for graded texts
     python tools/anki.py sync [--allow yes|no]    upload to the learner's AnkiWeb, or save whether that is allowed
 
@@ -54,8 +56,9 @@ FIELDS = ("Key", "Word", "Meaning", "Context", "Example", "ExampleMeaning", "Not
 PRESET = "Language tutor: {name}"
 MINE, CORE = "1 My words", "2 Core words"   # Anki takes new cards deck by deck, so your own words come first
 
-NEW_PER_DAY = 7
-MAX_NEW_PER_DAY = 15
+NEW_PER_DAY = plan.PACE      # words arrive here untaught, so this number decides how many
+NEW_PER_DAY_TAUGHT = 10      # in the first weeks the lesson decides, and Anki must not hold back what was taught
+MAX_NEW_PER_DAY = 30
 MAX_PER_ADD = 5
 MAX_TAUGHT = 10          # core words at once in the first weeks, where each one is taught before its card
 EXTRA_SHARE = 0.30       # listening and typing cards, as a share of all words
@@ -203,7 +206,7 @@ def next_core(pack, queue, count):
             break
         if card["key"] in have:
             continue
-        card = {**card, "from": "core", "added": dt.date.today().isoformat()}
+        card = {**card, "from": "core", "added": store.day().isoformat()}
         if card.get("example") and not card.get("context") and any(c["word"] == card["word"] for c in trial["cards"]):
             card["context"] = card["example"]
         found = card_problems(card, pack, trial)
@@ -221,11 +224,73 @@ def taught_lately(lang, today, days=7):
     return [f"{c['word']} = {c['meaning']}" for c in sorted(recent, key=lambda c: c["added"], reverse=True)]
 
 
+def taught_today(lang, today):
+    """The words that were new to the learner today. Words they knew before, and words sent untaught, do not count."""
+    return [f"{c['word']} = {c['meaning']}" for c in load(lang)["cards"]
+            if c["added"] == today.isoformat() and (c["from"] == "mine" or c.get("taught"))]
+
+
+def core_left(pack):
+    """How many core words have no card yet, or None for a pack without such a list."""
+    queue = load(pack.lang)
+    have = {card["key"] for card in queue["cards"]} | set(queue.get("dropped", []))
+    words = core_cards(pack)
+    return sum(card["key"] not in have for card in words) if words else None
+
+
+def saved_pace(lang):
+    """What is known about new cards while Anki is closed."""
+    queue = load(lang)
+    return {"usual_per_day": usual_pace(lang, queue), **({"new_per_day": 0} if queue.get("paused") else {})}
+
+
+def usual_pace(lang, queue):
+    """The learner's own number of new cards a day, or where they start."""
+    state = store.read_json(store.learner_dir(lang) / "state.json", {})
+    return queue.get("per_day") or (NEW_PER_DAY_TAUGHT if plan.in_first_weeks(state) else NEW_PER_DAY)
+
+
 # -------------------------------------------------------------------- Anki
 
 def deck_names(pack):
     base = pack.info["deck"]
     return [base, f"{base}::{MINE}", f"{base}::{CORE}"]
+
+
+def only_deck(name):
+    """A search for one deck. By itself, Anki also finds the decks inside it, and those may be the learner's."""
+    return f'"deck:{_escaped(name)}" -"deck:{_escaped(name)}::*"'
+
+
+def own_cards(pack):
+    """A search for this tool's cards, in the three decks it made and nowhere else."""
+    return f'"note:{MODEL}" (' + " OR ".join(f"({only_deck(name)})" for name in deck_names(pack)) + ")"
+
+
+def check_decks(pack, queue):
+    """Refuse to write into a deck that only has the same name as one of ours. Its number tells them apart."""
+    now, known = anki("deckNamesAndIds"), queue.get("decks", {})
+    for name in deck_names(pack):
+        if name not in now:
+            store.fail(f"the deck {name} is not in Anki any more. Nothing was changed. Run setup, which makes it again")
+        if known.get(name) != now[name] if known else not is_own_group(anki("getDeckConfig", deck=name), pack):
+            store.fail(f"the deck {name} is not the one this tool made, so nothing was changed. If it is the learner's own, "
+                       "they can rename it in Anki. Then run setup")
+    queue["decks"] = {**known, **{name: now[name] for name in deck_names(pack)}}
+
+
+def is_foreign(name, pack, queue, ids):
+    """Does a deck with one of our names belong to the learner? The saved numbers say it.
+
+    A queue from before numbers were saved has none. Then the learner's cards or settings in it show it.
+    """
+    if name not in ids:
+        return False
+    if queue.get("decks"):
+        return queue["decks"].get(name) != ids[name]
+    group = anki("getDeckConfig", deck=name)
+    return not is_own_group(group, pack) and bool(
+        group.get("id") != 1 or anki("findCards", query=f'{only_deck(name)} -"note:{MODEL}"'))
 
 
 def is_own_group(config, pack):
@@ -283,16 +348,21 @@ def own_settings(pack):
 
 def moved_away(pack, note_id=None):
     """Notes of this tool with a card outside the three decks it made. They are the learner's now."""
-    # A search for a deck also finds the decks inside it, and those are not ours.
-    elsewhere = " ".join(f'-("deck:{name}" -"deck:{name}::*")' for name in map(_escaped, deck_names(pack)))
-    return set(anki("findNotes", query=(f"nid:{note_id} " if note_id else "") + f'"note:{MODEL}" {elsewhere}'))
+    # One known note is looked for by its number alone: the learner may have given it another type as well.
+    elsewhere = " ".join(f"-({only_deck(name)})" for name in deck_names(pack))
+    return set(anki("findNotes", query=(f"nid:{note_id} " if note_id else f'"note:{MODEL}" ') + elsewhere))
 
 
 def live_fields(card, pack):
     """What this card's note says in Anki right now, or None when it is gone, moved or another note."""
     info = anki("notesInfo", notes=[card["note_id"]])
-    now = {name: field["value"] for name, field in ((info and info[0]) or {}).get("fields", {}).items()}
+    now = own_fields((info and info[0]) or {})
     return now if now.get("Key") == card["key"] and not moved_away(pack, card["note_id"]) else None
+
+
+def own_fields(info):
+    """The fields of a note of this tool's type. A note with another type is the learner's, whatever it holds."""
+    return {name: field["value"] for name, field in info.get("fields", {}).items()} if info.get("modelName") == MODEL else {}
 
 
 def missing_from_anki(queue):
@@ -358,6 +428,18 @@ def _sound_key(card):
     return card["key"], card.get("example")
 
 
+def new_cards_left(pack):
+    """The new cards Anki still shows today, from its own list of decks. Limits for one day only are in it."""
+    ids = anki("deckNamesAndIds", timeout=5)
+    there = [name for name in deck_names(pack) if name in ids]      # AnkiConnect would create a deck that is not there
+    left = {deck["deck_id"]: deck["new_count"] for deck in anki("getDeckStats", timeout=5, decks=there).values()}
+    whole, *ours = [left.get(ids.get(name), 0) for name in deck_names(pack)]
+    # A deck's count includes the decks inside it, and those may be the learner's.
+    unseen = [len(anki("findCards", timeout=5, query=f'"note:{MODEL}" is:new -is:suspended {only_deck(name)}'))
+              for name in deck_names(pack)[1:]]
+    return min(whole, sum(map(min, ours, unseen)))
+
+
 def snapshot(lang):
     """A short picture for lessons. Raises when there is nothing to see."""
     if not load(lang)["ready"]:
@@ -365,7 +447,7 @@ def snapshot(lang):
     if not is_open():
         raise AnkiUnreachable("Anki is closed or the AnkiConnect add-on is missing")
     pack = packs.Pack(lang)
-    deck = f'"deck:{pack.info["deck"]}"'
+    deck = own_cards(pack)
     words = f'{deck} "card:Recognise"'
 
     def count(query):
@@ -381,14 +463,18 @@ def snapshot(lang):
         raise AnkiUnreachable("the deck is not in Anki any more; step 5 of setup-language makes it again")
     total, unseen = count(words), count(f"{words} is:new")
     known = count(f"{words} prop:ivl>={MATURE_DAYS}")
+    per_day = anki("getDeckConfig", timeout=5, deck=pack.info["deck"])["new"]["perDay"]
     return {
-        "reachable": True, "due": count(f"{deck} is:due"), "known": known, "unseen": unseen,
+        "reachable": True, "due": count(f"{deck} is:due"), "late": count(f"{deck} is:due prop:due<0"), "known": known,
+        "unseen": unseen,
+        "new_today": new_cards_left(pack), "new_seen_today": count(f"{deck} introduced:1"),
         "holding": count(f"{words} prop:ivl>={HOLDING_DAYS}"),
         "learning": total - unseen - known,
         "waiting_to_send": sum(is_waiting(c) for c in load(lang)["cards"]),
-        "new_per_day": anki("getDeckConfig", timeout=5, deck=pack.info["deck"])["new"]["perDay"],
+        "new_per_day": per_day, "usual_per_day": per_day or usual_pace(lang, load(lang)),
         "weak": names(f"{words} -is:new (rated:7:1 OR prop:lapses>=3 OR tag:leech)", 8),
         "new_lately": names(f"{words} introduced:3", 12),
+        "new_words_today": names(f"{words} introduced:1", MAX_NEW_PER_DAY + plan.MORE_WORDS),
     }
 
 
@@ -405,41 +491,54 @@ def cmd_check(args, pack):
           + (f"The {pack.name} deck is ready." if ready else "Nothing has been created yet; run setup."))
 
 
+def _change(lang, **values):
+    with store.lock(lang):
+        save(lang, {**load(lang), **values})
+
+
 def cmd_setup(args, pack):
-    lang, existing, base = pack.lang, anki("deckNames"), pack.info["deck"]
-    if (base in existing and not is_own_group(anki("getDeckConfig", deck=base), pack)
-            and anki("findCards", query=f'"deck:{base}" -"note:{MODEL}"')):
-        store.fail(f'you already have a deck named {base} with cards of your own. Nothing was changed. '
-                   f'Choose another "deck" in languages/{lang}/pack.json')
+    lang, existing, saved = pack.lang, anki("deckNamesAndIds"), load(pack.lang)
+    foreign = next((name for name in deck_names(pack) if is_foreign(name, pack, saved, existing)), None)
+    if foreign:
+        store.fail(f'there is a deck named {foreign} that this tool did not make. Nothing was changed. '
+                   f'Rename it in Anki, or choose another "deck" in languages/{lang}/pack.json')
     if MODEL not in anki("modelNames"):
         anki("createModel", modelName=MODEL, inOrderFields=list(FIELDS), css=CSS, cardTemplates=TEMPLATES)
     elif tuple(anki("modelFieldNames", modelName=MODEL)) != FIELDS:
         store.fail(f'the card type "{MODEL}" in Anki has different fields; nothing was changed')
+    if not saved.get("decks"):          # from before numbers were saved: these were checked above and are ours
+        _change(lang, decks={name: existing[name] for name in deck_names(pack) if name in existing})
     for name in deck_names(pack):
         if name not in existing:
             anki("createDeck", deck=name)
+            # At once, or a setup that breaks off here would not know its own deck again.
+            _change(lang, decks={**load(lang).get("decks", {}), name: anki("deckNamesAndIds")[name]})
     groups = [anki("getDeckConfig", deck=name) for name in deck_names(pack)]
     own = next((group["id"] for group in groups if is_own_group(group, pack) and not also_used_by(group["id"], pack)), None)
+    # A repair keeps the number of new words, also when the learner changed or paused it in Anki. A new group has none yet.
+    kept = own is not None and not saved.get("new_group")
+    if not kept:
+        _change(lang, new_group=True)       # until its settings are saved, in case this breaks off in between
     for number in ("", *range(2, 10)):   # a deleted deck leaves its group behind, and Anki refuses the same name twice
         own = own or anki("cloneDeckConfigId", name=f"{PRESET.format(name=pack.name)} {number}".strip(), cloneFrom="1")
     if any(group["id"] != own for group in groups):   # also after one deck was deleted and made again
         if not own or not anki("setDeckConfigId", decks=deck_names(pack), configId=own):
             store.fail("Anki did not accept the deck's own settings group")
     config = own_settings(pack)
-    config["new"].update({"perDay": NEW_PER_DAY, "delays": [10.0], "bury": True})
+    per_day = config["new"]["perDay"] if kept else 0 if saved.get("paused") else usual_pace(lang, saved)
+    config["new"].update({"perDay": per_day, "delays": [10.0], "bury": True})
     config["rev"].update({"perDay": 300, "bury": True})
     config["lapse"].update({"delays": [10.0], "leechFails": 6, "leechAction": 0})
     config.update({"buryInterdayLearning": True, "newGatherPriority": 0, "desiredRetention": 0.9, "autoplay": True})
     anki("saveDeckConfig", config=config)
     after = own_settings(pack)
-    if after["new"]["perDay"] != NEW_PER_DAY:
+    if after["new"]["perDay"] != per_day:
         store.fail("Anki did not keep the new settings")
-    with store.lock(lang):
-        queue = load(lang)
-        queue["ready"] = queue["ready"] or dt.date.today().isoformat()
-        save(lang, queue)
-    print(f"Ready: deck {pack.info['deck']}, {NEW_PER_DAY} new words a day, its own settings group. "
-          "Other decks were not changed.")
+    ids, queue = anki("deckNamesAndIds"), load(lang)
+    _change(lang, ready=queue["ready"] or store.day().isoformat(), new_group=False,
+            decks={**queue.get("decks", {}), **{name: ids[name] for name in deck_names(pack)}})
+    print(f"Ready: deck {pack.info['deck']}, {f'{per_day} new words a day' if per_day else 'new words still paused'}, "
+          "its own settings group. Other decks were not changed.")
     gone = missing_from_anki(load(lang))
     if gone:
         print(f"{len(gone)} cards that were sent are not in Anki any more. Ask the learner if they should come back. "
@@ -477,13 +576,23 @@ def cmd_next(args, pack):
 
 def cmd_core(args, pack):
     state = store.read_json(store.learner_dir(pack.lang) / "state.json", {})
-    if plan.in_first_weeks(state) and args.count > MAX_TAUGHT:
+    first, known = plan.in_first_weeks(state), set(args.known)
+    if first and args.count - len(known) > MAX_TAUGHT:
         store.fail(f"in the first weeks every word is taught before its card, so queue at most {MAX_TAUGHT} at once: "
-                   "show them with next, teach them, then run core with the same --count")
+                   "show them with next, teach them, then run core with the same --count. Words they knew before go in --known")
     with store.lock(pack.lang):
         queue = load(pack.lang)
+        ended = (state.get("first_weeks") or {}).get("ended")
+        if ended and queue.get("per_day_chosen", "") < ended:
+            store.fail("from now on words arrive in Anki without a lesson, so the learner decides how many. Ask how many new "
+                       "words a day, then run new-per-day <N>, and this again")
         added, refused = next_core(pack, queue, args.count)
+        strange = sorted(known - {card["word"] for card in added})
+        if strange:
+            store.fail(f"--known names words that are not among these {len(added)}: {', '.join(strange)}. Nothing was queued")
         for card in added:
+            if first and card["word"] not in known:
+                card["taught"] = True
             queue["cards"].append(card)
             _tell_twins_apart(queue, card)
         save(pack.lang, queue)
@@ -506,7 +615,7 @@ def cmd_add(args, pack):
             unknown = sorted(set(raw) - set(CARD_KEYS))
             card = {key: raw[key] for key in CARD_KEYS if raw.get(key)}
             card["key"] = f"{pack.lang}:{card.get('source') or card.get('word')}"
-            card.update({"from": "mine", "added": dt.date.today().isoformat()})
+            card.update({"from": "mine", "added": store.day().isoformat()})
             old = next((c for c in queue["cards"] if c["key"] == card["key"]), None)
             moves = old is not None and is_waiting(old) and old["from"] == "core"
             others = {**queue, "cards": [c for c in queue["cards"] if c is not old]}
@@ -579,6 +688,7 @@ def cmd_push(args, pack):
         queue = load(pack.lang)
         if not queue["ready"]:
             store.fail("run setup first")
+        check_decks(pack, queue)
         sent, silent, late, refused = 0, [], 0, []
         try:
             for card in _next_to_send(queue, args.limit):
@@ -607,7 +717,7 @@ def cmd_push(args, pack):
                 except AnkiError as error:
                     refused.append(f"{card['word']}: Anki said {error}")
                     continue
-                card["sent"] = dt.date.today().isoformat()
+                card["sent"] = store.day().isoformat()
                 sent += 1
                 if not audio:
                     silent.append(card["word"])
@@ -626,19 +736,21 @@ def cmd_push(args, pack):
 
 def cmd_sound(args, pack):
     """Fill empty sound fields of cards that were already sent. Nothing that is there gets replaced."""
+    check_decks(pack, load(pack.lang))
     cards = {card["note_id"]: card for card in load(pack.lang)["cards"] if not is_waiting(card)}
     away = moved_away(pack) & set(cards)
     lacking, ids = [], [number for number in cards if number not in away]
     for start in range(0, len(ids), 100):
         some = ids[start:start + 100]
         for number, info in zip(some, anki("notesInfo", timeout=60, notes=some)):
-            now = {name: field["value"] for name, field in (info.get("fields") or {}).items()}
+            now = own_fields(info)
             if now.get("Key") == cards[number]["key"] and (not now["Audio"] or (now["Example"] and not now["ExampleAudio"])):
                 lacking.append((number, now))
     lacking.sort(key=lambda item: bool(item[1]["Audio"]))   # a silent word matters more than a silent example
     lacking, more = lacking[:args.limit], len(lacking[args.limit:])
     sounds = sounds_of(pack, [cards[number] for number, _ in lacking])
-    cards = {card.get("note_id"): card for card in load(pack.lang)["cards"]}   # again, because that took a while
+    check_decks(pack, load(pack.lang))                       # again, because that took a while
+    cards = {card.get("note_id"): card for card in load(pack.lang)["cards"]}
     filled = words = examples = 0
     edited = []
     for number, _ in lacking:
@@ -690,6 +802,7 @@ def cmd_update(args, pack):
             store.fail("; ".join(found))
         current = {}
         if not is_waiting(card):
+            check_decks(pack, queue)
             current = live_fields(card, pack)
             if current is None:
                 store.fail("this card is no longer in the project's deck. It was deleted, or moved to another deck, where "
@@ -718,17 +831,28 @@ def cmd_update(args, pack):
 
 
 def cmd_new_per_day(args, pack):
-    if not 0 <= args.count <= MAX_NEW_PER_DAY:
-        store.fail(f"choose 0 to {MAX_NEW_PER_DAY}; every new word costs about seven reviews later")
-    config = own_settings(pack)
-    config["new"]["perDay"] = args.count
-    if not anki("saveDeckConfig", config=config):
-        store.fail("Anki did not keep the new setting")
-    print(f"{pack.name}: {args.count} new words a day." if args.count else f"{pack.name}: new words are paused.")
+    with store.lock(pack.lang):
+        queue, config = load(pack.lang), own_settings(pack)
+        check_decks(pack, queue)
+        count = usual_pace(pack.lang, queue) if args.count == "on" else args.count
+        if not 0 <= count <= MAX_NEW_PER_DAY:
+            store.fail(f"choose 0 to {MAX_NEW_PER_DAY}; every new word a day costs about seven reviews a day later on")
+        before = config["new"]["perDay"]
+        config["new"]["perDay"] = count
+        if not anki("saveDeckConfig", config=config):
+            store.fail("Anki did not keep the new setting")
+        if count or before:
+            queue["per_day"] = count or before      # a pause remembers the number, also one that was set in Anki itself
+        queue["paused"] = not count
+        if args.count not in ("on", 0) and not plan.in_first_weeks(store.read_json(store.learner_dir(pack.lang) / "state.json", {})):
+            queue["per_day_chosen"] = store.day().isoformat()      # a number from the first weeks is about taught words
+        save(pack.lang, queue)
+    print(f"{pack.name}: {count} new words a day." if count else
+          f"{pack.name}: new words are paused. new-per-day on brings back {queue.get('per_day') or usual_pace(pack.lang, queue)} a day.")
 
 
 def cmd_known(args, pack):
-    ids = anki("findCards", query=f'"deck:{pack.info["deck"]}" "card:Recognise" prop:ivl>={HOLDING_DAYS}')
+    ids = anki("findCards", query=f'{own_cards(pack)} "card:Recognise" prop:ivl>={HOLDING_DAYS}')
     words = []
     for start in range(0, len(ids), 500):
         words += [plain(c["fields"]["Word"]["value"]) for c in anki("cardsInfo", timeout=60, cards=ids[start:start + 500])]
@@ -742,7 +866,7 @@ def cmd_sync(args, pack):
     """
     file = store.ROOT / "learner" / "anki.json"
     if args.allow:
-        store.write_json(file, {"sync": args.allow, "date": dt.date.today().isoformat()})
+        store.write_json(file, {"sync": args.allow, "date": store.day().isoformat()})
         return print(f"Saved for all languages: sync {'is allowed' if args.allow == 'yes' else 'stays off'}.")
     answer = store.read_json(file, {}).get("sync")
     if answer == "no":
@@ -773,6 +897,8 @@ def main(argv=None):
             sub.add_argument("--allow", choices=("yes", "no"))
         if name in ("next", "core"):
             sub.add_argument("--count", type=int, default=5 if name == "next" else 100)
+        if name == "core":
+            sub.add_argument("--known", nargs="+", default=[], metavar="WORD", help="among these, words the learner knew before")
         if name in ("add", "update"):
             sub.add_argument("--values", action="store_true", help="read learner/<lang>/input.json")
             sub.add_argument("--input", default="", help="read another JSON file instead")
@@ -787,7 +913,7 @@ def main(argv=None):
         if name == "push":
             sub.add_argument("--silent", action="store_true", help="also send cards whose recording is late")
         if name == "new-per-day":
-            sub.add_argument("count", type=int)
+            sub.add_argument("count", type=lambda value: value if value == "on" else int(value))
     args = parser.parse_args(argv)
     try:
         args.run(args, packs.Pack(store.choose_language(args.lang)))

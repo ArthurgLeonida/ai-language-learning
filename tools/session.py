@@ -5,11 +5,13 @@ JSON are always right. Claude Code and Codex use the same files, so a session
 paused in one can go on in the other.
 
     python tools/session.py init --lang ko --values       set a language up
-    python tools/session.py start [--length short|normal|long] [--minutes N]
+    python tools/session.py start [--length short|normal|long|full] [--minutes N]
+    python tools/session.py more-words [--missed N]       the learner wants more new words: today's words to ask for,
+                                                          then with --missed how many more are fine, or why not
     python tools/session.py block <number> [--minutes N]  mark a block done
     python tools/session.py save --values                 pause: {"next": "...", "note": "..."}
     python tools/session.py finish --values               {"note": "...", "reviews_left": 0}
-    python tools/session.py log <talk|sounds|reviews|can-do> --minutes N [--skill speaking] [--values]
+    python tools/session.py log <talk|sounds|reviews|can-do|class|practice-test> --minutes N [--skill speaking] [--values]
     python tools/session.py taught <point> [--known]
     python tools/session.py attempt <point> pass|partial|fail [--free] [--helped] [--values]
     python tools/session.py error --values                {"wrote", "better", "why", "sure", "point"}
@@ -41,6 +43,8 @@ OPEN_ERRORS_SHOWN = 2
 POINTS_SHOWN = 12
 PLAN = ("goal", "targets", "periods", "pace_question")
 LATELY_SHOWN = 25
+DAYS_AHEAD, POINTS_LOW = 42, 24      # six weeks of new words, and of four grammar points a week, must be ready in the pack
+TESTS_SHOWN = 3
 
 
 # -------------------------------------------------------------------- files
@@ -80,13 +84,33 @@ def events_of(lang, pack):
 def anki_view(lang):
     """What Anki knows right now, or a reason why that is unknown. A closed Anki never stops a lesson."""
     try:
-        if __package__:
-            from . import anki
-        else:
-            import anki
-        return anki.snapshot(lang)
+        return _cards().snapshot(lang)
     except Exception as error:  # noqa: BLE001 - a lesson must start whatever Anki does
-        return {"reachable": False, "why": str(error) or type(error).__name__}
+        view = {"reachable": False, "why": str(error) or type(error).__name__}
+        try:
+            return {**view, **_cards().saved_pace(lang)}
+        except Exception:  # noqa: BLE001
+            return view
+
+
+def _cards():
+    if __package__:
+        from . import anki
+    else:
+        import anki
+    return anki
+
+
+def running_low(pack, state, per_day):
+    """What the pack will soon have no more of, while there is time to write it. None when there is enough."""
+    points = sum(not point.get("outline") and plan.point_state(state, point["id"])["status"] == "new" for point in pack.points)
+    try:
+        words = _cards().core_left(pack)
+    except (Exception, SystemExit):  # noqa: BLE001 - without the dictionary a lesson still starts
+        words = None
+    low = {"core_words_left": words if words is not None and words < DAYS_AHEAD * (per_day or plan.PACE) else None,
+           "written_grammar_lessons_left": points if points < POINTS_LOW else None}
+    return {key: value for key, value in low.items() if value is not None} or None
 
 
 def sounds_next(lang, pack, today):
@@ -126,19 +150,19 @@ def first_weeks_view(lang, state, sessions, today, anki, resumed):
     """What the tutor needs in a beginner's first weeks: how many words, and whether this phase may be over."""
     if not plan.in_first_weeks(state):
         return None
-    if __package__:
-        from . import anki as cards
-    else:
-        import anki as cards
+    cards = _cards()
     days, current = plan.days_since(state["first_weeks"]["since"], today), state["open"]
     to_come = {block["kind"]: block["minutes"] for block in current["blocks"] if not block["done"]}
+    taught = len(cards.taught_today(lang, today))
     words = 0 if anki.get("new_per_day") == 0 else \
-        plan.new_words(state, sessions, today, to_come.get("words", 0), anki.get("due"))
+        plan.new_words(state, sessions, today, to_come.get("words", 0), anki.get("due"), taught, anki.get("usual_per_day"))
     keyboard = days >= plan.KEYBOARD_AFTER and current["length"] != "short" and not state["returning"] \
         and not any(block["kind"] == "sheet" for block in current["blocks"])
-    view = {"week": days // 7 + 1, "new_words": words, "keyboard_minutes": 2 if keyboard else None,
+    check = None if resumed or state["returning"] or not plan.room_for_check(current["blocks"]) else \
+        plan.first_weeks_check(state, today, anki.get("holding"))
+    view = {"week": days // 7 + 1, "new_words": words, "taught_today": taught or None, "keyboard_minutes": 2 if keyboard else None,
             "words_holding": anki.get("holding"), "points_right_later": plan.solid_points(state),
-            "check": None if resumed or state["returning"] else plan.first_weeks_check(state, today, anki.get("holding")),
+            "check": check,
             "words_taught_lately": cards.taught_lately(lang, today)[:LATELY_SHOWN]}
     return {key: value for key, value in view.items() if value not in (None, [])}
 
@@ -157,9 +181,36 @@ def close_open(lang, state, today, note="", extra=None):
     entry = {"date": session["date"], "kind": "study", "id": session["id"], "length": session["length"],
              "minutes": sum(block["minutes"] for block in done), "blocks": done,
              "note": note or session.get("note", ""), **(extra or {})}
-    if not any(line.get("id") == entry["id"] for line in sessions_of(lang)):   # an interrupted finish is run again
-        store.add_line(files(lang)["sessions"], entry)
+    write_once(lang, entry)        # an interrupted finish is run again
     return entry
+
+
+def write_once(lang, entry):
+    if not any(line.get("id") == entry["id"] for line in sessions_of(lang)):
+        store.add_line(files(lang)["sessions"], entry)
+
+
+def finish_logging(lang, state, tidy=False):
+    """Complete a `log` that was saved in the state first. If the computer stopped halfway, the next command does it.
+
+    tidy also removes the input that this log was made from. A newer input, for another command, stays.
+    """
+    entry = state.get("logging")
+    if entry:
+        write_once(lang, entry)
+        given = store.learner_dir(lang) / store.INPUT
+        if tidy and entry["note"] and given.exists():
+            try:
+                raw = store.read_json(given)
+                same = isinstance(raw, dict) and set(raw) == {"note"} and store.text(raw, "note") == entry["note"]
+            except SystemExit:
+                same = False
+            if same:
+                store.used(lang, "")
+        if entry["kind"] == "can-do":
+            state["can_do_checked"] = entry["date"]
+        del state["logging"]
+        save(lang, state)
 
 
 def add_sound_minutes(lang, minutes, today):
@@ -262,6 +313,7 @@ def cmd_start(args, lang, today):
     anki = anki_view(lang)
     with store.lock(lang):
         state = load(lang)
+        finish_logging(lang, state, tidy=True)
         training = sounds_next(lang, pack, today)   # read everything that can fail before the history changes
         left_over, old = "", state.get("open")
         if old and old["date"] != today.isoformat():
@@ -270,22 +322,33 @@ def cmd_start(args, lang, today):
             close_open(lang, state, today, note=f"{left_over} (Not closed on the day; only finished blocks were kept.)".strip())
         sessions, sheets = sessions_of(lang), sheets_of(lang)
         resumed = bool(state.get("open"))
+        reviews = (anki.get("due"), anki.get("late"), anki.get("usual_per_day"))
+
+        def planned(length):
+            return plan.blocks(length, state, sessions, pack.points, pack.focus, today,
+                               state["returning"], training, args.minutes, open_sheet(sheets) is not None)
+
         if not resumed:
-            state["returning"] = plan.is_return(state, sessions, today, anki.get("due"))
+            state["returning"] = plan.is_return(state, sessions, today, *reviews)
             length = plan.pick_length(state["pace"], args.length, args.minutes)
             state["open"] = {
                 "id": secrets.token_hex(4), "date": today.isoformat(), "length": length, "next": "", "note": "", "left_over": left_over,
-                "blocks": plan.blocks(length, state, sessions, pack.points, pack.focus, today,
-                                      state["returning"], training, args.minutes, open_sheet(sheets) is not None),
+                "blocks": planned(length),
             }
-        elif args.minutes or args.length:      # back with less time than the plan needs
-            state["open"]["blocks"] = plan.fit(state["open"]["blocks"], args.minutes or plan.LENGTHS[args.length][1])
+        else:
+            if not state["returning"] and plan.is_backlog(*reviews):     # Anki was closed before, or synced since
+                state["returning"] = True
+                state["open"]["next"] = ""       # it may name a block that is gone now
+                state["open"]["blocks"] = plan.lighten(state["open"]["blocks"], planned(state["open"]["length"]))
+            if args.minutes or args.length:      # back with less time than the plan needs
+                state["open"]["blocks"] = plan.fit(state["open"]["blocks"],
+                                                   args.minutes or plan.usual_minutes(state, args.length)[1])
         save(lang, state)
 
     events = events_of(lang, pack)
     current = state["open"]
     taught = [item for block in current["blocks"] for item in block.get("item", [])]
-    recall = plan.to_recall(state, today, {"short": 1, "normal": 2, "long": 3}[current["length"]])
+    recall = plan.to_recall(state, today, {"short": 1, "normal": 2, "long": 3, "full": 4}[current["length"]])
     errors = errors_of(lang)
     ask = None if resumed else plan.pace_question(state["pace"], today)
     quiet = resumed or state["returning"] or ask
@@ -301,8 +364,10 @@ def cmd_start(args, lang, today):
         "suggest_more_time_because": None if quiet else plan.room_to_grow(state["pace"], events, today),
         "check_dates_online": _older(state["dates_checked"], today, plan.DATES_EVERY) and bool(events),
         # The first weeks have a check of their own.
-        "can_do_check_due": not plan.in_first_weeks(state) and _can_do_due(state, today) and _can_do(pack, state) is not None,
+        "can_do_check_due": not plan.in_first_weeks(state) and _can_do_due(state, today)
+                            and plan.room_for_check(current["blocks"]) and _can_do(pack, state) is not None,
         "first_weeks": first_weeks_view(lang, state, sessions, today, anki, resumed),
+        "pack_running_low": running_low(pack, state, anki.get("usual_per_day")),
         "sheet_to_correct": _sheet(open_sheet(sheets)),
         "missed_on_sheets": missed_on_sheets(sheets),
         "coming_dates": [_event(event) for event in plan.upcoming(events, today)][:5],
@@ -310,8 +375,8 @@ def cmd_start(args, lang, today):
                            "status": state["points"][name]["status"]} for name in recall],
         "recall_errors": plan.errors_to_revisit(errors, today, OPEN_ERRORS_SHOWN),
         "points": {name: pack.point(name) for name in taught},
-        # A can-do note is the learner's whole text, not a plan for the next session.
-        "last_note": next((s["note"] for s in reversed(sessions) if s.get("note") and s["kind"] != "can-do"), ""),
+        # A can-do note is the learner's whole text and a test's note its score, not a plan for the next session.
+        "last_note": next((s["note"] for s in reversed(sessions) if s.get("note") and s["kind"] not in ("can-do", "practice-test")), ""),
         "anki": anki,
     }
     store.show({key: value for key, value in view.items() if value not in (None, "", [], {}, False)})
@@ -336,6 +401,29 @@ def _when(event):
 def _event(event):
     keep = ("id", "date", "end", "what", "status")
     return {key: event[key] for key in keep if event.get(key)}
+
+
+def cmd_more_words(args, lang, today):
+    state, anki = load(lang), anki_view(lang)
+    first = plan.in_first_weeks(state)
+    words = _cards().taught_today(lang, today) if first else anki.get("new_words_today", [])
+    if args.missed is None:
+        if not first and not anki.get("reachable"):
+            return print(f"Not now: Anki could not be read ({anki.get('why', 'closed')}).")
+        if not words:
+            return print("No new words yet today. The words of the day come first, and extra words after them.")
+        return print(f"New today: {'; '.join(words)}. Ask for them from memory, without showing this list. "
+                     "Then run this again with --missed <how many did not come back>.")
+    taught = len(words) if first else anki.get("new_seen_today", 0)
+    count, why = plan.more_words(state, sessions_of(lang), today, taught, args.missed, anki.get("due"),
+                                 anki.get("unseen", 0) + anki.get("waiting_to_send", 0), anki.get("usual_per_day") or plan.PACE,
+                                 anki.get("new_today", 0))
+    if anki.get("new_per_day") == 0:
+        count, why = 0, "new words are paused"
+    if not count:
+        return print(f"Not now: {why}. The extra time can go to listening, reading, speaking or the words of the last days.")
+    print(f"Yes: up to {count} more words today. " + ("That is the number of cards for this time, so a word they knew already takes a place too. Teach them, then run core with the same --count." if first else
+          f"The learner opens the deck in Anki and chooses Custom Study > Increase today's new card limit > {count}. It is for today only."))
 
 
 def cmd_block(args, lang, today):
@@ -383,7 +471,7 @@ def cmd_finish(args, lang, today):
         save(lang, state)
         store.used(lang, args.input)
     if returning and not state["returning"]:
-        print("Light mode is over. If new words were paused, run: python tools/anki.py new-per-day 7")
+        print("Light mode is over. If new words were paused, run: python tools/anki.py new-per-day on")
     elif returning and left is None:
         print('Light mode stays on, because "reviews_left" was not given.')
     if not entry:
@@ -400,14 +488,17 @@ def cmd_log(args, lang, today):
         block["skill"] = args.skill
     with store.lock(lang):
         state = load(lang)
-        if args.kind == "can-do":
-            state["can_do_checked"] = today.isoformat()
-        store.add_line(files(lang)["sessions"], {
-            "date": today.isoformat(), "kind": args.kind, "minutes": args.minutes, "blocks": [block],
-            "note": store.text(data, "note", required=False)})
-        save(lang, state)
+        entry = {"date": today.isoformat(), "kind": args.kind, "minutes": args.minutes, "blocks": [block],
+                 "note": store.text(data, "note", required=args.kind == "practice-test")}
+        begun = state.get("logging") or {}
+        if {**begun, "id": ""} != {**entry, "id": ""}:      # or else it is the same command again, after it broke off
+            finish_logging(lang, state, tidy=not args.values)
+            state["logging"] = {**entry, "id": secrets.token_hex(4)}
+            save(lang, state)
+        write_once(lang, state["logging"])
         if args.values:
             store.used(lang, args.input)
+        finish_logging(lang, state)
     print(f"Saved {args.minutes} minutes of {args.kind}.")
 
 
@@ -489,9 +580,13 @@ def cmd_pace(args, lang, today):
         state["pace"] = plan.answer_pace(state["pace"], answer, today)
         save(lang, state)
     pace = state["pace"]
-    low, high = plan.LENGTHS[pace["normal"]]
-    print(f"Normal days are now {low}–{high} minutes. "
+    print(f"Normal days are now {_usual(state)} minutes. "
           + (f"Next check on {pace['next_check']}." if pace["next_check"] else "No further check is planned."))
+
+
+def _usual(state):
+    low, high = plan.usual_minutes(state, state["pace"]["normal"])
+    return str(low) if low == high else f"{low}–{high}"
 
 
 def cmd_first_weeks(args, lang, today):
@@ -511,8 +606,9 @@ def cmd_first_weeks(args, lang, today):
         save(lang, state)
     print({"on": "From the next session, words come first: 30 minutes on normal days, 15 on busy ones.",
            "keep": f"The first weeks go on. The next look is on {state['first_weeks'].get('look')} at the latest.",
-           "off": "The first weeks are over. The next session follows the normal plan. "
-                  "New words come by themselves again: python tools/anki.py core --count 50, then push."}[args.answer])
+           "off": "The first weeks are over. The next session follows the normal plan. From now on words arrive in Anki "
+                  "without a lesson. Ask the learner how many new words a day they want, as described in tutor/method.md under "
+                  "Words, then run: python tools/anki.py new-per-day <N>, core --count 50, push."}[args.answer])
 
 
 def cmd_dates(args, lang, today):
@@ -582,7 +678,7 @@ def cmd_progress(args, lang, today):
         print(f"Words: {anki['known']} known, {anki['learning']} being learned, {anki['unseen']} waiting; "
               f"{anki['due']} reviews due now")
         if anki.get("new_per_day") == 0:
-            print("New words are paused. To start them again: python tools/anki.py new-per-day 7")
+            print("New words are paused. To start them again: python tools/anki.py new-per-day on")
     else:
         print(f"Words: Anki could not be read ({anki.get('why', 'closed')})")
     print(f"Grammar: {counts['used']} used on your own, {counts['controlled']} controlled, "
@@ -603,9 +699,7 @@ def cmd_progress(args, lang, today):
     if missed:
         print("Missed on sheets: " + ", ".join(item["answer"] for item in missed))
     pace = state["pace"]
-    low, high = plan.LENGTHS[pace["normal"]]
-    usual = plan.FIRST_WEEKS[pace["normal"]] if plan.in_first_weeks(state) else f"{low}–{high}"
-    print(f"Pace: {usual} minutes on normal days"
+    print(f"Pace: {_usual(state)} minutes on normal days"
           + (f", next check {pace['next_check']}" if pace["next_check"] else ""))
     fresh = plan.next_point(pack.points, state)
     if fresh:
@@ -622,6 +716,15 @@ def cmd_progress(args, lang, today):
     for target in state["targets"]:
         print(f"  {target['name']}: {target['what']}" + (f", about {target['hours']} h" if target.get("hours") else ""))
     print("This is a forecast from planned time, not a measurement. The can-do check is the measurement.")
+    low = running_low(pack, state, anki.get("usual_per_day"))
+    if low:
+        print("The pack is running low: " + ", ".join(f"{value} {key.replace('_', ' ')}" for key, value in low.items()))
+    tests = [s for s in sessions if s["kind"] == "practice-test"][-TESTS_SHOWN:]
+    for test in tests:
+        print(f"Practice test {test['date']}: {test['note']}")
+    advice = pack.exams.get("practice_tests")
+    if advice and not tests:
+        print(f"No practice test yet. {advice}")
     task = _can_do(pack, state)
     if task:
         print(f"Can-do check, without help: {task['task']}")
@@ -657,13 +760,15 @@ def build_parser():
     sub = add("start", cmd_start)
     sub.add_argument("--length", choices=tuple(plan.LENGTHS))
     sub.add_argument("--minutes", type=_minutes)
+    add("more-words", cmd_more_words).add_argument("--missed", type=_count,
+                                                   help="how many of today's new words did not come back; leave it out to see the words")
     sub = add("block", cmd_block)
     sub.add_argument("number", type=int)
     sub.add_argument("--minutes", type=_minutes)
     add("save", cmd_save, True)
     add("finish", cmd_finish, True)
     sub = add("log", cmd_log)
-    sub.add_argument("kind", choices=("talk", "sounds", "reviews", "can-do"))
+    sub.add_argument("kind", choices=("talk", "sounds", "reviews", "can-do", "class", "practice-test"))
     sub.add_argument("--minutes", type=_minutes, required=True)
     sub.add_argument("--skill", choices=packs.SKILLS)
     sub = add("taught", cmd_taught)
@@ -682,6 +787,12 @@ def build_parser():
     add("dates", cmd_dates).add_argument("--checked", action="store_true")
     add("progress", cmd_progress).add_argument("--month", action="store_true")
     return parser
+
+
+def _count(value):
+    if int(value) < 0:
+        raise ValueError
+    return int(value)
 
 
 def _minutes(value):
