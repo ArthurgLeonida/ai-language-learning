@@ -1,6 +1,6 @@
 {
- "about": "The order in which grammar is taught. Level 1 is complete. Level 2 is an outline: the tutor writes a point with its dictionary entry shortly before teaching it.",
- "source": "Order and explanations written for this project. Coverage checked against the beginner rows of the National Institute of Korean Language grammar list.",
+ "about": "The order in which grammar is taught. Levels 1 and 2 are complete lessons. Levels 3 and 4 are outlines: name, meaning, order and neighbours. languages/README.md says how an outline becomes a lesson. The official list stops at level 4, and so does the path.",
+ "source": "Order and explanations written for this project. Coverage checked against the beginner and intermediate rows of the National Institute of Korean Language grammar list.",
  "points": [
   {
    "id": "polite-phrases",
@@ -1416,7 +1416,8 @@
     "please-do"
    ],
    "official": [
-    "어 주다"
+    "어 주다",
+    "어 드리다"
    ],
    "dictionary": [
     "-아 주다",
@@ -1691,14 +1692,33 @@
    "id": "verb-noun-now",
    "level": 2,
    "form": "V-는 N",
-   "meaning": "a noun described by what it does now",
-   "outline": true,
+   "meaning": "a noun described by what happens now or usually",
+   "rule": [
+    "Put -는 on the stem of any verb: 먹는, 가는. ㄹ drops: 아는 사람.",
+    "있다 and 없다 take it as well: 재미있는 책.",
+    "Inside the description the doer usually takes 이/가: 제가 좋아하는 노래."
+   ],
+   "examples": [
+    {
+     "text": "지금 읽는 책이 재미있어요.",
+     "meaning": "The book I'm reading now is good."
+    },
+    {
+     "text": "한국에 사는 친구가 있어요.",
+     "meaning": "I have a friend who lives in Korea."
+    },
+    {
+     "text": "여기는 제가 자주 가는 카페예요.",
+     "meaning": "This is the café I often go to."
+    }
+   ],
    "needs": [
     "adjective-noun"
    ],
    "confusable": [
     "adjective-noun"
    ],
+   "watch": "The whole description stands before the noun. “A friend who lives in Korea” starts with Korea and ends with the friend.",
    "official": [
     "는"
    ],
@@ -1711,13 +1731,31 @@
    "level": 2,
    "form": "V-(으)ㄴ N",
    "meaning": "a noun described by what happened",
-   "outline": true,
+   "rule": [
+    "After a vowel: -ㄴ. After a consonant: -은: 본 영화, 먹은 음식. ㄹ drops: 만든 빵.",
+    "The same ending on an adjective means now: 작은 집. On a verb it means that the action is over."
+   ],
+   "examples": [
+    {
+     "text": "어제 본 영화가 재미있었어요.",
+     "meaning": "The film I saw yesterday was good."
+    },
+    {
+     "text": "이건 제가 만든 빵이에요.",
+     "meaning": "This is bread that I made."
+    },
+    {
+     "text": "아까 온 사람이 누구예요?",
+     "meaning": "Who is the person who came a little while ago?"
+    }
+   ],
    "needs": [
     "verb-noun-now"
    ],
    "confusable": [
     "verb-noun-now"
    ],
+   "watch": "가는 사람 is on the way. 간 사람 has already gone.",
    "official": [
     "은"
    ],
@@ -1731,13 +1769,31 @@
    "level": 2,
    "form": "V-(으)ㄹ N",
    "meaning": "a noun described by what will happen",
-   "outline": true,
+   "rule": [
+    "After a vowel: -ㄹ. After a consonant: -을: 할 일, 먹을 음식. Stems in ㄹ stay as they are: 만들 음식.",
+    "Also for what something is for, or what there is to do: 마실 것, 할 말."
+   ],
+   "examples": [
+    {
+     "text": "오늘은 할 일이 많아요.",
+     "meaning": "I have a lot to do today."
+    },
+    {
+     "text": "마실 것 좀 주세요.",
+     "meaning": "Please give me something to drink."
+    },
+    {
+     "text": "내일 만날 친구는 회사원이에요.",
+     "meaning": "The friend I'm going to meet tomorrow works at a company."
+    }
+   ],
    "needs": [
     "verb-noun-past"
    ],
    "confusable": [
     "verb-noun-past"
    ],
+   "watch": "Before 때 (when) the same ending says nothing about the future: 갈 때. That comes soon.",
    "official": [
     "을"
    ],
@@ -1751,10 +1807,29 @@
    "level": 2,
    "form": "V-는 것, V-기",
    "meaning": "the act of doing",
-   "outline": true,
+   "rule": [
+    "-는 것 turns an action into a noun. In speech: 는 거. With particles: 는 게 (것이), 는 걸 (것을).",
+    "-(으)ㄴ 것 is for something done, -(으)ㄹ 것 for something still to do.",
+    "-기 is used in fixed patterns: -기 시작하다 (to start), -기 쉽다 / 어렵다 (easy / hard to), and in names of activities: 듣기, 쓰기."
+   ],
+   "examples": [
+    {
+     "text": "저는 음악 듣는 것을 좋아해요.",
+     "meaning": "I like listening to music."
+    },
+    {
+     "text": "비가 오기 시작했어요.",
+     "meaning": "It started to rain."
+    },
+    {
+     "text": "한글은 배우기 쉬워요.",
+     "meaning": "Hangul is easy to learn."
+    }
+   ],
    "needs": [
     "verb-noun-now"
    ],
+   "watch": "With 좋아하다, -는 것을 is the safe choice (-기를 is possible too). 시작하다 always takes -기. Notes and signs use a third form, -(으)ㅁ: 확인했음 (checked). It is enough to recognise it.",
    "official": [
     "는 것",
     "기",
@@ -1772,13 +1847,32 @@
    "level": 2,
    "form": "V/A-(으)ㄹ 때",
    "meaning": "when, during the time that",
-   "outline": true,
+   "rule": [
+    "After a vowel: -ㄹ 때. After a consonant: -을 때. Stems in ㄹ just add 때: 살 때.",
+    "For an action already completed, or a past state: -았/었을 때. While it was going on, -(으)ㄹ 때 is fine in the past too: 집에 갈 때 친구를 만났어요.",
+    "Some nouns take 때 directly: 방학 때, 시험 때."
+   ],
+   "examples": [
+    {
+     "text": "시간이 있을 때 운동해요.",
+     "meaning": "I exercise when I have time."
+    },
+    {
+     "text": "집에 갈 때 버스를 타요.",
+     "meaning": "I take the bus when I go home."
+    },
+    {
+     "text": "어렸을 때 축구를 좋아했어요.",
+     "meaning": "I liked football when I was little."
+    }
+   ],
    "needs": [
     "verb-noun-future"
    ],
    "confusable": [
     "if"
    ],
+   "watch": "언제 is the question “when?”, not the “when” that joins two sentences. And 오늘, 주말, 오전 or a day of the week take no 때.",
    "official": [
     "을 때"
    ],
@@ -1791,13 +1885,31 @@
    "level": 2,
    "form": "V-기 전에",
    "meaning": "before doing",
-   "outline": true,
+   "rule": [
+    "Always -기 전에 on the stem, also about the past: 가기 전에 전화했어요.",
+    "After a noun: 식사 전에. After an amount of time it means “ago”: 이 년 전에."
+   ],
+   "examples": [
+    {
+     "text": "자기 전에 책을 읽어요.",
+     "meaning": "I read before I go to sleep."
+    },
+    {
+     "text": "먹기 전에 손을 씻으세요.",
+     "meaning": "Please wash your hands before you eat."
+    },
+    {
+     "text": "이 년 전에 시작했어요.",
+     "meaning": "I started two years ago."
+    }
+   ],
    "needs": [
     "doing-thing"
    ],
    "confusable": [
     "after"
    ],
+   "watch": "No past tense before 전에, so not 갔기 전에.",
    "official": [
     "기 전에"
    ],
@@ -1810,15 +1922,34 @@
    "level": 2,
    "form": "V-(으)ㄴ 후에",
    "meaning": "after doing",
-   "outline": true,
+   "rule": [
+    "After a vowel: -ㄴ 후에. After a consonant: -은 후에. ㄹ drops: 만든 후에.",
+    "-(으)ㄴ 다음에 and -(으)ㄴ 뒤에 mean the same. After a noun: 수업 후에."
+   ],
+   "examples": [
+    {
+     "text": "밥을 먹은 후에 커피를 마셔요.",
+     "meaning": "I drink coffee after I eat."
+    },
+    {
+     "text": "수업이 끝난 후에 만나요.",
+     "meaning": "Let's meet after class ends."
+    },
+    {
+     "text": "졸업한 후에 한국에 갈 거예요.",
+     "meaning": "I'm going to Korea after I graduate."
+    }
+   ],
    "needs": [
     "verb-noun-past"
    ],
    "confusable": [
     "before"
    ],
+   "watch": "Always -(으)ㄴ, even when both actions lie ahead: 졸업한 후에 갈 거예요.",
    "official": [
-    "은 후에"
+    "은 후에",
+    "은 다음에"
    ],
    "dictionary": [
     "-ㄴ 후에"
@@ -1829,13 +1960,32 @@
    "level": 2,
    "form": "V-(으)려고 (해요)",
    "meaning": "in order to; to intend to",
-   "outline": true,
+   "rule": [
+    "After a vowel or ㄹ: -려고. After another consonant: -으려고.",
+    "-(으)려고 해요: I'm planning to. In the past: I meant to (and it often did not happen).",
+    "-(으)려고 before another verb: in order to."
+   ],
+   "examples": [
+    {
+     "text": "내년에 한국에 가려고 해요.",
+     "meaning": "I'm planning to go to Korea next year."
+    },
+    {
+     "text": "친구한테 주려고 케이크를 만들었어요.",
+     "meaning": "I made a cake to give to a friend."
+    },
+    {
+     "text": "일찍 자려고 했어요. 그런데 못 잤어요.",
+     "meaning": "I meant to sleep early. But I couldn't."
+    }
+   ],
    "needs": [
     "go-in-order-to"
    ],
    "confusable": [
     "go-in-order-to"
    ],
+   "watch": "With 가다 and 오다, -(으)러 is the usual one. To send someone somewhere for something, say 우유를 사러 가세요.",
    "official": [
     "으려고"
    ],
@@ -1848,13 +1998,32 @@
    "level": 2,
    "form": "V-는데, A-(으)ㄴ데",
    "meaning": "sets the scene, or contrasts",
-   "outline": true,
+   "rule": [
+    "Verbs and 있다/없다: -는데. Adjectives: -(으)ㄴ데. Nouns: 인데. Past: -았/었는데.",
+    "The first part sets the scene. Then comes a question, a request, a suggestion or a contrast.",
+    "At the end, -는데요 leaves the rest to the listener: 지금 안 계시는데요."
+   ],
+   "examples": [
+    {
+     "text": "저는 브라질 사람인데 한국어를 배우고 있어요.",
+     "meaning": "I'm Brazilian, and I'm learning Korean."
+    },
+    {
+     "text": "이 옷은 예쁜데 너무 비싸요.",
+     "meaning": "These clothes are pretty, but too expensive."
+    },
+    {
+     "text": "비가 오는데 우산이 있어요?",
+     "meaning": "It's raining. Do you have an umbrella?"
+    }
+   ],
    "needs": [
     "verb-noun-now"
    ],
    "confusable": [
     "but"
    ],
+   "watch": "Often no word in English matches it. -지만 always says “but”. -는데 may be a contrast, or only prepare the ground.",
    "official": [
     "는데"
    ],
@@ -1868,13 +2037,32 @@
    "level": 2,
    "form": "V/A-(으)니까",
    "meaning": "because, before a request or suggestion",
-   "outline": true,
+   "rule": [
+    "After a vowel: -니까. After a consonant: -으니까. ㄹ drops: 만드니까. Past: -았/었으니까.",
+    "Use it to give the reason for a command, a suggestion or an offer. -아/어서 does not fit there.",
+    "After a verb it can also say what you found: 집에 가니까 아무도 없었어요."
+   ],
+   "examples": [
+    {
+     "text": "비가 오니까 우산을 가져가세요.",
+     "meaning": "It's raining, so take an umbrella."
+    },
+    {
+     "text": "시간이 없으니까 택시를 탈까요?",
+     "meaning": "We have no time, so shall we take a taxi?"
+    },
+    {
+     "text": "오늘은 바쁘니까 내일 만나요.",
+     "meaning": "I'm busy today, so let's meet tomorrow."
+    }
+   ],
    "needs": [
     "because"
    ],
    "confusable": [
     "because"
    ],
+   "watch": "The reason for thanks or an apology takes -아/어서: 도와주셔서 감사합니다, 늦어서 죄송합니다.",
    "official": [
     "으니까"
    ],
@@ -1886,8 +2074,26 @@
    "id": "because-noun",
    "level": 2,
    "form": "N 때문에, V/A-기 때문에",
-   "meaning": "because of; because (written)",
-   "outline": true,
+   "meaning": "because of; because (often written or explicit)",
+   "rule": [
+    "After a noun: 비 때문에. After a verb or adjective: -기 때문에, past -았/었기 때문에.",
+    "“Because it is N”: N(이)기 때문에.",
+    "It is clearer and often more formal than -아/어서. Before a command or suggestion, use -(으)니까."
+   ],
+   "examples": [
+    {
+     "text": "일 때문에 못 갔어요.",
+     "meaning": "I couldn't go because of work."
+    },
+    {
+     "text": "날씨가 좋기 때문에 사람이 많아요.",
+     "meaning": "There are many people because the weather is good."
+    },
+    {
+     "text": "저는 학생이기 때문에 돈이 많지 않아요.",
+     "meaning": "I don't have much money because I'm a student."
+    }
+   ],
    "needs": [
     "because"
    ],
@@ -1895,6 +2101,7 @@
     "because",
     "reason-you-see"
    ],
+   "watch": "학생 때문에 is “because of the student”, 학생이기 때문에 “because I'm a student”. For something good, say 덕분에: 선생님 덕분에 (thanks to you, teacher).",
    "official": [
     "기 때문에"
    ],
@@ -1907,13 +2114,31 @@
    "level": 2,
    "form": "V-(으)면서",
    "meaning": "while doing, two actions by one person",
-   "outline": true,
+   "rule": [
+    "After a vowel or ㄹ: -면서. After another consonant: -으면서.",
+    "One person does both actions. Tense goes on the last verb only."
+   ],
+   "examples": [
+    {
+     "text": "밥을 먹으면서 텔레비전을 봐요.",
+     "meaning": "I watch television while I eat."
+    },
+    {
+     "text": "운전하면서 전화하지 마세요.",
+     "meaning": "Please don't phone while driving."
+    },
+    {
+     "text": "일하면서 대학교에 다녔어요.",
+     "meaning": "I went to university while working."
+    }
+   ],
    "needs": [
     "and-verb"
    ],
    "confusable": [
     "during"
    ],
+   "watch": "For two different people use -는 동안에.",
    "official": [
     "으면서"
    ],
@@ -1926,7 +2151,24 @@
    "level": 2,
    "form": "V-는 동안에",
    "meaning": "during the time that",
-   "outline": true,
+   "rule": [
+    "Verbs: -는 동안(에). ㄹ drops: 만드는 동안. Nouns: 방학 동안, 세 시간 동안.",
+    "에 may be left out. The two actions can belong to different people."
+   ],
+   "examples": [
+    {
+     "text": "제가 요리하는 동안 친구가 청소했어요.",
+     "meaning": "My friend cleaned while I cooked."
+    },
+    {
+     "text": "기다리는 동안 커피를 마셨어요.",
+     "meaning": "I drank coffee while I was waiting."
+    },
+    {
+     "text": "한 달 동안 여행했어요.",
+     "meaning": "I travelled for a month."
+    }
+   ],
    "needs": [
     "verb-noun-now"
    ],
@@ -1934,6 +2176,7 @@
     "while",
     "when"
    ],
+   "watch": "동안 is a stretch of time (how long), 때 a moment or a period (when).",
    "official": [
     "는 동안에"
    ],
@@ -1945,11 +2188,29 @@
    "id": "try",
    "level": 2,
    "form": "V-아/어 보다",
-   "meaning": "to try doing, to have done once",
-   "outline": true,
+   "meaning": "to try doing, to have done before",
+   "rule": [
+    "-아/어 보세요: try it. -아/어 봤어요: I have tried it, I have done it before.",
+    "Written with a space: 먹어 보다."
+   ],
+   "examples": [
+    {
+     "text": "이거 한번 먹어 보세요.",
+     "meaning": "Try some of this."
+    },
+    {
+     "text": "김치를 먹어 봤어요?",
+     "meaning": "Have you ever tried kimchi?"
+    },
+    {
+     "text": "한국에 가 보고 싶어요.",
+     "meaning": "I'd like to go to Korea (and see what it is like)."
+    }
+   ],
    "needs": [
     "favour"
    ],
+   "watch": "It means doing something to see what it is like. “I tried to sleep” is an effort: 자려고 했어요.",
    "official": [
     "어 보다"
    ],
@@ -1963,13 +2224,31 @@
    "level": 2,
    "form": "V-(으)ㄴ 적이 있다/없다",
    "meaning": "to have ever done, never done",
-   "outline": true,
+   "rule": [
+    "The verb takes the past form before a noun: 본 적, 먹은 적. Then 있어요 or 없어요.",
+    "Often together with -아/어 보다: 가 본 적이 있어요."
+   ],
+   "examples": [
+    {
+     "text": "한국에 가 본 적이 있어요?",
+     "meaning": "Have you ever been to Korea?"
+    },
+    {
+     "text": "그 사람을 만난 적이 없어요.",
+     "meaning": "I have never met that person."
+    },
+    {
+     "text": "김치를 만들어 본 적이 없어요.",
+     "meaning": "I have never made kimchi."
+    }
+   ],
    "needs": [
     "verb-noun-past"
    ],
    "confusable": [
     "try"
    ],
+   "watch": "It asks whether something ever happened. For one certain event, use the simple past: 어제 김치를 만들었어요.",
    "official": [
     "은 적이 있다"
    ],
@@ -1982,10 +2261,28 @@
    "level": 2,
    "form": "V-(으)ㄴ 지",
    "meaning": "how long since",
-   "outline": true,
+   "rule": [
+    "The verb takes -(으)ㄴ, then 지 and the time, then 됐어요 (or 지났어요, 넘었어요).",
+    "How long? 얼마나 됐어요?"
+   ],
+   "examples": [
+    {
+     "text": "한국어를 배운 지 여섯 달 됐어요.",
+     "meaning": "It's been six months since I started learning Korean."
+    },
+    {
+     "text": "여기 산 지 얼마나 됐어요?",
+     "meaning": "How long have you lived here?"
+    },
+    {
+     "text": "졸업한 지 이 년이 넘었어요.",
+     "meaning": "It's more than two years since I graduated."
+    }
+   ],
    "needs": [
     "verb-noun-past"
    ],
+   "watch": "This 지 is written with a space before it. The ending -는지 (whether) is something else and has no space: 가는지.",
    "official": [
     "은 지"
    ],
@@ -1998,19 +2295,40 @@
    "level": 2,
    "form": "V-는 것 같다, A-(으)ㄴ 것 같다, V-(으)ㄹ 것 같다",
    "meaning": "it seems, I think",
-   "outline": true,
+   "rule": [
+    "Verbs: -는 것 같아요 now, -(으)ㄴ 것 같아요 past, -(으)ㄹ 것 같아요 later.",
+    "Adjectives: -(으)ㄴ 것 같아요 now, -(으)ㄹ 것 같아요 later. 있다/없다 words take -는: 재미있는 것 같아요. Nouns: 인 것 같아요.",
+    "In speech 것 is often 거.",
+    "It also makes an opinion softer."
+   ],
+   "examples": [
+    {
+     "text": "밖에 비가 오는 것 같아요.",
+     "meaning": "I think it's raining outside."
+    },
+    {
+     "text": "이게 더 좋은 것 같아요.",
+     "meaning": "I think this one is better."
+    },
+    {
+     "text": "내일은 바쁠 것 같아요.",
+     "meaning": "I think I'll be busy tomorrow."
+    }
+   ],
    "needs": [
     "verb-noun-future"
    ],
    "confusable": [
     "future"
    ],
+   "watch": "For “it is like a film”, the noun stands directly before 같아요: 영화 같아요.",
    "official": [
     "을 것 같다"
    ],
    "dictionary": [
     "-는 것 같다",
-    "-ㄹ 것 같다"
+    "-ㄹ 것 같다",
+    "-ㄴ 것 같다"
    ]
   },
   {
@@ -2018,7 +2336,24 @@
    "level": 2,
    "form": "V-(으)ㄹ게요",
    "meaning": "I'll do it (to the listener)",
-   "outline": true,
+   "rule": [
+    "After a vowel: -ㄹ게요. After a consonant: -을게요. Stems in ㄹ just add 게요: 만들게요.",
+    "Only about yourself, and only to someone it matters to. It cannot be a question."
+   ],
+   "examples": [
+    {
+     "text": "제가 할게요.",
+     "meaning": "I'll do it."
+    },
+    {
+     "text": "나중에 전화할게요.",
+     "meaning": "I'll call you later."
+    },
+    {
+     "text": "먼저 갈게요.",
+     "meaning": "I'll be going now."
+    }
+   ],
    "needs": [
     "future"
    ],
@@ -2026,6 +2361,7 @@
     "future",
     "feel-like"
    ],
+   "watch": "Said [께요], written 게요. A plan that has nothing to do with the listener takes -(으)ㄹ 거예요.",
    "official": [
     "을게"
    ],
@@ -2038,7 +2374,24 @@
    "level": 2,
    "form": "V-(으)ㄹ래요",
    "meaning": "I feel like; do you want to?",
-   "outline": true,
+   "rule": [
+    "After a vowel: -ㄹ래요. After a consonant: -을래요. Stems in ㄹ just add 래요: 만들래요.",
+    "In a statement it is about you, in a question about the listener. Never about anyone else."
+   ],
+   "examples": [
+    {
+     "text": "저는 커피 마실래요.",
+     "meaning": "I'll have a coffee."
+    },
+    {
+     "text": "뭐 먹을래요?",
+     "meaning": "What do you feel like eating?"
+    },
+    {
+     "text": "같이 갈래요?",
+     "meaning": "Do you want to come along?"
+    }
+   ],
    "needs": [
     "future"
    ],
@@ -2046,6 +2399,7 @@
     "promise",
     "want"
    ],
+   "watch": "It fits people who are close or of the same age. Ask someone older with -(으)시겠어요? And 안 할래요 is a rather blunt no.",
    "official": [
     "을래"
    ],
@@ -2058,13 +2412,32 @@
    "level": 2,
    "form": "V/A-겠-",
    "meaning": "will, would, must be",
-   "outline": true,
+   "rule": [
+    "Your intention, formally: 제가 하겠습니다.",
+    "A guess from what you see or hear: 맛있겠어요!",
+    "Fixed polite phrases: 알겠습니다, 잘 먹겠습니다, 처음 뵙겠습니다."
+   ],
+   "examples": [
+    {
+     "text": "네, 알겠습니다.",
+     "meaning": "Yes, I understand."
+    },
+    {
+     "text": "커피 드시겠어요?",
+     "meaning": "Would you like some coffee?"
+    },
+    {
+     "text": "와, 정말 맛있겠어요!",
+     "meaning": "Wow, that must be delicious!"
+    }
+   ],
    "needs": [
     "formal"
    ],
    "confusable": [
     "future"
    ],
+   "watch": "Looking at the food you say 맛있겠어요. Once you have tasted it, 맛있어요.",
    "official": [
     "겠"
    ],
@@ -2077,13 +2450,31 @@
    "level": 2,
    "form": "V/A-네요",
    "meaning": "oh, I see (just noticed)",
-   "outline": true,
+   "rule": [
+    "On the stem of verbs and adjectives. ㄹ drops: 잘 만드네요. Past: -았/었네요. Nouns: (이)네요.",
+    "For something you notice yourself, just now."
+   ],
+   "examples": [
+    {
+     "text": "오늘 춥네요.",
+     "meaning": "Oh, it's cold today."
+    },
+    {
+     "text": "한국어를 잘하시네요!",
+     "meaning": "Your Korean is good!"
+    },
+    {
+     "text": "사람이 많네요.",
+     "meaning": "There are a lot of people here!"
+    }
+   ],
    "needs": [
     "present"
    ],
    "confusable": [
     "realising"
    ],
+   "watch": "Not for what you have known all along: about yourself, say 저는 브라질 사람이에요.",
    "official": [
     "네"
    ],
@@ -2096,13 +2487,31 @@
    "level": 2,
    "form": "V-는군요, A-군요",
    "meaning": "so that is how it is",
-   "outline": true,
+   "rule": [
+    "Verbs: -는군요. Adjectives: -군요. Nouns: (이)군요. Past: -았/었군요.",
+    "It shows that you have just understood, often from what someone told you."
+   ],
+   "examples": [
+    {
+     "text": "아, 그렇군요.",
+     "meaning": "Oh, I see."
+    },
+    {
+     "text": "매일 운동하시는군요.",
+     "meaning": "So you exercise every day."
+    },
+    {
+     "text": "두 분이 친구군요.",
+     "meaning": "So you two are friends."
+    }
+   ],
    "needs": [
     "present"
    ],
    "confusable": [
     "noticing"
    ],
+   "watch": "네요 reacts to something. 군요 says “now I know”. In casual speech it is -(는)구나.",
    "official": [
     "는군"
    ],
@@ -2116,13 +2525,31 @@
    "level": 2,
    "form": "V/A-지요? / -죠?",
    "meaning": "right? isn't it?",
-   "outline": true,
+   "rule": [
+    "On the stem. Past: -았/었지요. Nouns: (이)지요. 지요 becomes 죠 in speech.",
+    "You believe it is so and want a yes. With a question word it makes the question softer."
+   ],
+   "examples": [
+    {
+     "text": "오늘 금요일이죠?",
+     "meaning": "It's Friday today, right?"
+    },
+    {
+     "text": "이 영화 재미있죠?",
+     "meaning": "This film is good, isn't it?"
+    },
+    {
+     "text": "한국 음식 좋아하시죠?",
+     "meaning": "You like Korean food, don't you?"
+    }
+   ],
    "needs": [
     "present"
    ],
    "confusable": [
     "noticing"
    ],
+   "watch": "Answer 춥죠? with 네, 추워요. A 네, 춥죠 can sound like “of course it is”.",
    "official": [
     "지"
    ],
@@ -2135,13 +2562,31 @@
    "level": 2,
    "form": "V-아/어도 되다",
    "meaning": "may, it is all right to",
-   "outline": true,
+   "rule": [
+    "The same form as before 요, then 도 돼요: 가도 돼요, 먹어도 돼요, 해도 돼요.",
+    "괜찮아요 can stand in place of 돼요."
+   ],
+   "examples": [
+    {
+     "text": "여기 앉아도 돼요?",
+     "meaning": "May I sit here?"
+    },
+    {
+     "text": "사진을 찍어도 돼요?",
+     "meaning": "May I take a photo?"
+    },
+    {
+     "text": "지금 가도 돼요.",
+     "meaning": "You may go now."
+    }
+   ],
    "needs": [
     "must"
    ],
    "confusable": [
     "may-not"
    ],
+   "watch": "안 와도 돼요 means “you don't have to come”. A ban is -(으)면 안 돼요.",
    "official": [
     "어도 되다"
    ],
@@ -2155,7 +2600,23 @@
    "level": 2,
    "form": "V-(으)면 안 되다",
    "meaning": "must not",
-   "outline": true,
+   "rule": [
+    "-(으)면, then 안 돼요: literally “if you do, it won't do”."
+   ],
+   "examples": [
+    {
+     "text": "여기에서 담배를 피우면 안 돼요.",
+     "meaning": "You mustn't smoke here."
+    },
+    {
+     "text": "내일은 늦으면 안 돼요.",
+     "meaning": "We mustn't be late tomorrow."
+    },
+    {
+     "text": "지금 들어가면 안 돼요?",
+     "meaning": "Can't I go in now?"
+    }
+   ],
    "needs": [
     "if",
     "may"
@@ -2163,6 +2624,10 @@
    "confusable": [
     "may",
     "must"
+   ],
+   "watch": "Two negatives make a duty: 안 가면 안 돼요 means “I have to go”.",
+   "official": [
+    "으면 안 되다"
    ],
    "dictionary": [
     "-으면 안 되다"
@@ -2173,13 +2638,31 @@
    "level": 2,
    "form": "V/A-거나",
    "meaning": "or, between actions",
-   "outline": true,
+   "rule": [
+    "On the stem, with no change after a consonant: 먹거나, 가거나.",
+    "When both share a tense, it goes on the last verb: 책을 읽거나 영화를 봤어요."
+   ],
+   "examples": [
+    {
+     "text": "주말에는 책을 읽거나 운동해요.",
+     "meaning": "At the weekend I read or exercise."
+    },
+    {
+     "text": "아프거나 피곤하면 쉬세요.",
+     "meaning": "If you are ill or tired, please rest."
+    },
+    {
+     "text": "전화하거나 메시지를 보내 주세요.",
+     "meaning": "Please call or send a message."
+    }
+   ],
    "needs": [
     "and-verb"
    ],
    "confusable": [
     "or-noun"
    ],
+   "watch": "Between nouns it is (이)나: 커피나 차. A longer form, -ㄴ/는다거나, lists examples; it is enough to recognise it.",
    "official": [
     "거나",
     "는다거나"
@@ -2193,13 +2676,32 @@
    "level": 2,
    "form": "N(이)나",
    "meaning": "or, between nouns; as many as; or something",
-   "outline": true,
+   "rule": [
+    "After a consonant: 이나. After a vowel: 나.",
+    "Between nouns: or. After one noun: “or something”, when it need not be anything special.",
+    "After an amount: as many as, more than you would think."
+   ],
+   "examples": [
+    {
+     "text": "커피나 차 드릴까요?",
+     "meaning": "Would you like coffee or tea?"
+    },
+    {
+     "text": "영화나 볼까요?",
+     "meaning": "Shall we watch a film or something?"
+    },
+    {
+     "text": "어제 열 시간이나 잤어요.",
+     "meaning": "I slept as long as ten hours yesterday."
+    }
+   ],
    "needs": [
     "and-noun"
    ],
    "confusable": [
     "or-verb"
    ],
+   "watch": "The opposite feeling is 밖에: 네 시간밖에 못 잤어요 (only four hours).",
    "official": [
     "이나"
    ],
@@ -2212,7 +2714,23 @@
    "level": 2,
    "form": "N밖에",
    "meaning": "only, with a negative verb",
-   "outline": true,
+   "rule": [
+    "Written onto the noun, and the verb is always negative: 없다, 안, 못, 모르다."
+   ],
+   "examples": [
+    {
+     "text": "천 원밖에 없어요.",
+     "meaning": "I have only 1,000 won."
+    },
+    {
+     "text": "두 시간밖에 못 잤어요.",
+     "meaning": "I slept only two hours."
+    },
+    {
+     "text": "한국어는 조금밖에 몰라요.",
+     "meaning": "I know only a little Korean."
+    }
+   ],
    "needs": [
     "only",
     "not"
@@ -2220,6 +2738,7 @@
    "confusable": [
     "only"
    ],
+   "watch": "물밖에 없어요 and 물만 있어요 say the same thing. 밖에 always needs a negative verb, 만 does not. In a request use 만: 물만 주세요.",
    "official": [
     "밖에"
    ],
@@ -2232,10 +2751,28 @@
    "level": 2,
    "form": "N보다 (더)",
    "meaning": "than",
-   "outline": true,
+   "rule": [
+    "보다 goes on the thing you compare with. 더 (more) may be added.",
+    "The order is free: 어제보다 오늘이 추워요."
+   ],
+   "examples": [
+    {
+     "text": "오늘이 어제보다 더 추워요.",
+     "meaning": "Today is colder than yesterday."
+    },
+    {
+     "text": "저는 커피보다 차를 더 좋아해요.",
+     "meaning": "I like tea more than coffee."
+    },
+    {
+     "text": "생각보다 쉬워요.",
+     "meaning": "It's easier than I thought."
+    }
+   ],
    "needs": [
     "subject"
    ],
+   "watch": "English puts “than” before the word, Korean puts 보다 after it. “Less” is 덜: 어제보다 덜 추워요.",
    "official": [
     "보다"
    ],
@@ -2248,12 +2785,31 @@
    "level": 2,
    "form": "N처럼",
    "meaning": "like, as",
-   "outline": true,
+   "rule": [
+    "Written onto the noun. 같이 means the same: 친구같이.",
+    "Before a noun use 같은: 영화 같은 이야기."
+   ],
+   "examples": [
+    {
+     "text": "한국 사람처럼 말하고 싶어요.",
+     "meaning": "I want to speak like a Korean."
+    },
+    {
+     "text": "오늘은 여름처럼 더워요.",
+     "meaning": "It's as hot as in summer today."
+    },
+    {
+     "text": "우리는 가족처럼 지내요.",
+     "meaning": "We are like family."
+    }
+   ],
    "needs": [
     "copula"
    ],
+   "watch": "처럼 describes how something is or is done. “It is like a dream” is 꿈 같아요.",
    "official": [
-    "처럼"
+    "처럼",
+    "같이"
    ],
    "dictionary": [
     "처럼"
@@ -2264,10 +2820,28 @@
    "level": 2,
    "form": "N마다",
    "meaning": "every",
-   "outline": true,
+   "rule": [
+    "Written onto the noun: 토요일마다, 아침마다.",
+    "After an amount of time: every … minutes, days. With 다르다 it says that something varies: 사람마다 달라요."
+   ],
+   "examples": [
+    {
+     "text": "토요일마다 축구를 해요.",
+     "meaning": "I play football every Saturday."
+    },
+    {
+     "text": "버스가 십 분마다 와요.",
+     "meaning": "The bus comes every ten minutes."
+    },
+    {
+     "text": "나라마다 음식이 달라요.",
+     "meaning": "Food is different in every country."
+    }
+   ],
    "needs": [
     "time"
    ],
+   "watch": "매일, 매주, 매년 are ready-made words. Say 매일, not 일마다.",
    "official": [
     "마다"
    ],
@@ -2280,10 +2854,27 @@
    "level": 2,
    "form": "N에다가",
    "meaning": "onto, in addition to",
-   "outline": true,
+   "rule": [
+    "Where you put, write or add something. In speech also 에다. It is stronger than 에."
+   ],
+   "examples": [
+    {
+     "text": "여기에다가 이름을 쓰세요.",
+     "meaning": "Please write your name here."
+    },
+    {
+     "text": "커피에다가 우유를 넣었어요.",
+     "meaning": "I put milk in the coffee."
+    },
+    {
+     "text": "벽에다가 그림을 걸었어요.",
+     "meaning": "I hung a picture on the wall."
+    }
+   ],
    "needs": [
     "go-to"
    ],
+   "watch": "For where you go or where something is, use 에. 에다가 can also pile things up: 비에다가 바람까지 불어요 (rain, and wind on top of it).",
    "official": [
     "에다가"
    ],
@@ -2296,10 +2887,27 @@
    "level": 2,
    "form": "N에서부터",
    "meaning": "starting from",
-   "outline": true,
+   "rule": [
+    "에서 and 부터 together. It points at the place where something starts."
+   ],
+   "examples": [
+    {
+     "text": "집에서부터 학교까지 삼십 분 걸려요.",
+     "meaning": "It takes thirty minutes from home to school."
+    },
+    {
+     "text": "여기에서부터 걸어갈까요?",
+     "meaning": "Shall we walk from here?"
+    },
+    {
+     "text": "서울에서부터 운전했어요.",
+     "meaning": "I drove all the way from Seoul."
+    }
+   ],
    "needs": [
     "from-to"
    ],
+   "watch": "For a time, 부터 alone is enough: 아홉 시부터.",
    "official": [
     "에서부터"
    ],
@@ -2312,13 +2920,31 @@
    "level": 2,
    "form": "V-기로 하다",
    "meaning": "to decide to",
-   "outline": true,
+   "rule": [
+    "On the stem: 가기로 했어요. Not doing it: 안 가기로 했어요.",
+    "For your own decision and for something you agreed on with others."
+   ],
+   "examples": [
+    {
+     "text": "매일 운동하기로 했어요.",
+     "meaning": "I decided to exercise every day."
+    },
+    {
+     "text": "친구하고 일곱 시에 만나기로 했어요.",
+     "meaning": "I've arranged to meet a friend at seven."
+    },
+    {
+     "text": "이번에는 안 가기로 했어요.",
+     "meaning": "I decided not to go this time."
+    }
+   ],
    "needs": [
     "doing-thing"
    ],
    "confusable": [
     "intend"
    ],
+   "watch": "No tense before 기로. -(으)려고 해요 is a plan, -기로 했어요 is settled.",
    "official": [
     "기로 하다"
    ],
@@ -2331,13 +2957,31 @@
    "level": 2,
    "form": "V-게 되다",
    "meaning": "to come to, to end up",
-   "outline": true,
+   "rule": [
+    "On the stem of a verb. Mostly in the past: -게 됐어요.",
+    "Something came about, and it was not simply your own choice."
+   ],
+   "examples": [
+    {
+     "text": "한국에서 살게 됐어요.",
+     "meaning": "It turned out that I'm going to live in Korea."
+    },
+    {
+     "text": "드라마를 보고 한국어를 좋아하게 됐어요.",
+     "meaning": "I came to like Korean from watching dramas."
+    },
+    {
+     "text": "일 때문에 못 가게 됐어요.",
+     "meaning": "It turns out I can't go because of work."
+    }
+   ],
    "needs": [
     "past"
    ],
    "confusable": [
     "become"
    ],
+   "watch": "It also sounds modest, for example about good news. With an adjective use -아/어지다: 추워졌어요.",
    "official": [
     "게 되다"
    ],
@@ -2350,10 +2994,28 @@
    "level": 2,
    "form": "A-게",
    "meaning": "in that way: 크게, 맛있게",
-   "outline": true,
+   "rule": [
+    "On the stem of an adjective: 크게, 짧게, 재미있게.",
+    "Some have their own word: 많이, 빨리, 일찍, 잘."
+   ],
+   "examples": [
+    {
+     "text": "글씨를 크게 써 주세요.",
+     "meaning": "Please write in big letters."
+    },
+    {
+     "text": "머리를 짧게 잘랐어요.",
+     "meaning": "I had my hair cut short."
+    },
+    {
+     "text": "주말 재미있게 보내세요.",
+     "meaning": "Have a nice weekend."
+    }
+   ],
    "needs": [
     "adjective-noun"
    ],
+   "watch": "It says how something is done. What kind of thing it is takes the form before a noun: 큰 글씨, 재미있는 책.",
    "official": [
     "게"
    ],
@@ -2366,12 +3028,33 @@
    "level": 2,
    "form": "A-아/어지다",
    "meaning": "to become, to get",
-   "outline": true,
+   "rule": [
+    "Same form as before 요, then 지다, written together: 추워지다, 커지다, 깨끗해지다.",
+    "The result is a verb: 추워졌어요 (it got cold), 추워지고 있어요 (it is getting cold)."
+   ],
+   "examples": [
+    {
+     "text": "날씨가 추워졌어요.",
+     "meaning": "The weather has got cold."
+    },
+    {
+     "text": "한국어가 점점 재미있어져요.",
+     "meaning": "Korean is getting more and more fun."
+    },
+    {
+     "text": "방이 깨끗해졌어요.",
+     "meaning": "The room is clean now."
+    }
+   ],
    "needs": [
     "past"
    ],
    "confusable": [
     "turn-out"
+   ],
+   "watch": "To become a person or thing: N이/가 되다: 의사가 됐어요. With verbs: -게 되다.",
+   "official": [
+    "어지다"
    ],
    "dictionary": [
     "-아지다",
@@ -2383,13 +3066,31 @@
    "level": 2,
    "form": "V-아/어 있다",
    "meaning": "to be in the state after an action",
-   "outline": true,
+   "rule": [
+    "For verbs without an object that end in a position or a state: 앉다, 서다, 눕다, 열리다, 남다.",
+    "For a person you respect: 앉아 계세요."
+   ],
+   "examples": [
+    {
+     "text": "문이 열려 있어요.",
+     "meaning": "The door is open."
+    },
+    {
+     "text": "저기 앉아 있는 사람이 제 동생이에요.",
+     "meaning": "The person sitting over there is my younger sibling."
+    },
+    {
+     "text": "표가 두 장 남아 있어요.",
+     "meaning": "There are two tickets left."
+    }
+   ],
    "needs": [
     "doing-now"
    ],
    "confusable": [
     "doing-now"
    ],
+   "watch": "앉아 있어요 is being seated. 앉고 있어요 is the moment of sitting down. Clothes take -고 있다: 모자를 쓰고 있어요.",
    "official": [
     "어 있다"
    ],
@@ -2403,11 +3104,29 @@
    "level": 2,
    "form": "V-(으)ㄹ 수밖에 없다",
    "meaning": "to have no choice but to",
-   "outline": true,
+   "rule": [
+    "-(으)ㄹ 수, then 밖에 없어요: there is no way but this. Past: 없었어요.",
+    "After an adjective: it cannot be otherwise."
+   ],
+   "examples": [
+    {
+     "text": "버스가 없어서 걸어갈 수밖에 없어요.",
+     "meaning": "There's no bus, so I have no choice but to walk."
+    },
+    {
+     "text": "비가 와서 집에 있을 수밖에 없었어요.",
+     "meaning": "It rained, so I had to stay at home."
+    },
+    {
+     "text": "매일 연습할 수밖에 없어요.",
+     "meaning": "The only way is to practise every day."
+    }
+   ],
    "needs": [
     "can",
     "nothing-but"
    ],
+   "watch": "밖에 is written onto 수: 수밖에.",
    "official": [
     "을 수밖에 없다"
    ],
@@ -2420,15 +3139,36 @@
    "level": 2,
    "form": "V-(으)ㄹ까 보다/하다",
    "meaning": "to be thinking of doing",
-   "outline": true,
+   "rule": [
+    "-(으)ㄹ까 해요: I'm thinking of doing it, nothing is decided. -(으)ㄹ까 봐요 can mean the same.",
+    "-(으)ㄹ까 봐 is also a worry, mostly before another part of the sentence: for fear that."
+   ],
+   "examples": [
+    {
+     "text": "주말에 영화를 볼까 해요.",
+     "meaning": "I'm thinking of seeing a film at the weekend."
+    },
+    {
+     "text": "내일은 집에서 쉴까 해요.",
+     "meaning": "I think I might rest at home tomorrow."
+    },
+    {
+     "text": "늦을까 봐 택시를 탔어요.",
+     "meaning": "I took a taxi because I was afraid of being late."
+    }
+   ],
    "needs": [
     "shall-we"
    ],
    "confusable": [
     "intend"
    ],
+   "watch": "From loose to firm: -(으)ㄹ까 해요, -(으)려고 해요, -기로 했어요.",
    "official": [
     "을까 보다"
+   ],
+   "dictionary": [
+    "-ㄹ까 보다"
    ]
   },
   {
@@ -2436,7 +3176,24 @@
    "level": 2,
    "form": "V-(으)십시오",
    "meaning": "please do (formal)",
-   "outline": true,
+   "rule": [
+    "After a vowel: -십시오. After a consonant: -으십시오. ㄹ drops: 만드십시오. Not to do it: -지 마십시오.",
+    "Used in announcements, on signs, and by staff to customers."
+   ],
+   "examples": [
+    {
+     "text": "여기에서 기다리십시오.",
+     "meaning": "Please wait here."
+    },
+    {
+     "text": "안녕히 가십시오.",
+     "meaning": "Goodbye."
+    },
+    {
+     "text": "사진을 찍지 마십시오.",
+     "meaning": "Please do not take photos."
+    }
+   ],
    "needs": [
     "please-do",
     "formal"
@@ -2444,6 +3201,7 @@
    "confusable": [
     "please-do"
    ],
+   "watch": "Between people who talk every day it sounds stiff. Say -(으)세요.",
    "official": [
     "으십시오"
    ],
@@ -2456,10 +3214,24 @@
    "level": 2,
    "form": "N이거니와, V/A-거니와",
    "meaning": "not only that but also (written)",
-   "outline": true,
+   "rule": [
+    "On the stem, and after nouns 이거니와. 도 often stands in both halves.",
+    "Written, and rather old-fashioned."
+   ],
+   "examples": [
+    {
+     "text": "이 식당은 맛도 좋거니와 값도 싸요.",
+     "meaning": "The food here is good, and it is cheap as well."
+    },
+    {
+     "text": "시간도 없거니와 돈도 없어요.",
+     "meaning": "I have no time, and no money either."
+    }
+   ],
    "needs": [
     "and-verb"
    ],
+   "watch": "Learn to recognise it when you read. In speech use -고, or later -(으)ㄹ 뿐만 아니라.",
    "official": [
     "거니와"
    ],
@@ -2472,13 +3244,37 @@
    "level": 2,
    "form": "V/A-아/어, -자, -니?",
    "meaning": "casual speech between close people",
-   "outline": true,
+   "register": "반말",
+   "rule": [
+    "해요체 without 요: 가요 → 가, 먹었어요 → 먹었어. 이에요/예요 → 이야/야.",
+    "Let's: -자. A friendly question: -니?",
+    "Other words change too: 저 → 나, 제 → 내, 네 → 응, 아니요 → 아니."
+   ],
+   "examples": [
+    {
+     "text": "밥 먹었어?",
+     "meaning": "Have you eaten?"
+    },
+    {
+     "text": "같이 가자.",
+     "meaning": "Let's go together."
+    },
+    {
+     "text": "지금 어디 가니?",
+     "meaning": "Where are you going now?"
+    }
+   ],
    "needs": [
     "present",
     "lets"
    ],
    "confusable": [
     "present"
+   ],
+   "watch": "Only with children, or after both have agreed. To someone older or a stranger it is rude. They may offer it first: 말 편하게 하세요.",
+   "official": [
+    "니",
+    "자"
    ],
    "dictionary": [
     "-자",
@@ -2490,38 +3286,2177 @@
    "level": 2,
    "form": "ㄷ changes: 듣다, 걷다",
    "meaning": "들어요, 걸어요",
-   "outline": true,
+   "rule": [
+    "ㄷ becomes ㄹ before a vowel: 듣다 → 들어요, 들은; 걷다 → 걸어요; 묻다 (to ask) → 물어요.",
+    "Before a consonant nothing changes: 듣고, 듣는.",
+    "Regular: 받다 → 받아요, 닫다 → 닫아요, 믿다 → 믿어요."
+   ],
+   "examples": [
+    {
+     "text": "매일 한국 노래를 들어요.",
+     "meaning": "I listen to Korean songs every day."
+    },
+    {
+     "text": "공원을 걸었어요.",
+     "meaning": "I walked in the park."
+    },
+    {
+     "text": "선생님께 물어봤어요.",
+     "meaning": "I asked the teacher."
+    }
+   ],
    "needs": [
     "past"
    ],
    "confusable": [
     "irregular-b"
-   ]
+   ],
+   "watch": "들어요 can come from 듣다 (to hear) or 들다 (to carry). The rest of the sentence shows which."
   },
   {
    "id": "irregular-reu",
    "level": 2,
    "form": "르 changes: 모르다, 빠르다",
    "meaning": "몰라요, 빨라요",
-   "outline": true,
+   "rule": [
+    "Before -아/어, 르 loses ㅡ and a second ㄹ appears: 모르다 → 몰라요, 빠르다 → 빨라요, 부르다 → 불러요.",
+    "Whether 라 or 러 follows depends on the vowel before 르: ㅏ and ㅗ take 라.",
+    "Elsewhere nothing changes: 모르고, 모르면."
+   ],
+   "examples": [
+    {
+     "text": "저는 잘 몰라요.",
+     "meaning": "I don't really know."
+    },
+    {
+     "text": "지하철이 더 빨라요.",
+     "meaning": "The subway is faster."
+    },
+    {
+     "text": "노래를 불렀어요.",
+     "meaning": "I sang a song."
+    }
+   ],
    "needs": [
     "past"
    ],
    "confusable": [
     "vowel-eu"
-   ]
+   ],
+   "watch": "Two common words follow the ㅡ rule only: 들르다 → 들러요 (to drop by), 따르다 → 따라요 (to follow, to pour)."
   },
   {
    "id": "irregular-s-h",
    "level": 2,
    "form": "ㅅ and ㅎ change: 낫다, 짓다, 그렇다, 빨갛다",
    "meaning": "나아요, 지어요, 그래요, 빨개요",
-   "outline": true,
+   "rule": [
+    "ㅅ drops before a vowel, and the vowels do not merge: 낫다 → 나아요, 짓다 → 지어요. Regular: 웃다 → 웃어요, 씻다 → 씻어요.",
+    "Colours and words such as 그렇다 lose ㅎ before -ㄴ and -아/어: 빨갛다 → 빨간, 빨개요; 그렇다 → 그런, 그래요; 하얗다 → 하얀, 하얘요. But 빨갛고.",
+    "좋다 and all verbs keep it: 좋아요, 넣어요."
+   ],
+   "examples": [
+    {
+     "text": "감기가 다 나았어요.",
+     "meaning": "My cold is completely gone."
+    },
+    {
+     "text": "빨간 가방을 샀어요.",
+     "meaning": "I bought a red bag."
+    },
+    {
+     "text": "왜 그래요?",
+     "meaning": "What's the matter?"
+    }
+   ],
    "needs": [
     "adjective-noun"
    ],
    "confusable": [
     "irregular-b"
+   ],
+   "watch": "Three that look alike: 나아요 (gets better), 나와요 (comes out), 낳아요 (gives birth)."
+  },
+  {
+   "id": "written-style",
+   "level": 3,
+   "form": "V-ㄴ/는다, A-다, N(이)다",
+   "meaning": "the plain style of books, news, essays and the TOPIK II essay",
+   "outline": true,
+   "needs": [
+    "past",
+    "casual"
+   ],
+   "official": [
+    "는다"
+   ],
+   "dictionary": [
+    "-ㄴ다",
+    "-는다",
+    "-다"
+   ]
+  },
+  {
+   "id": "quote-statement",
+   "level": 3,
+   "form": "V-ㄴ/는다고, A-다고, N(이)라고 하다",
+   "meaning": "to say that; to be called",
+   "outline": true,
+   "needs": [
+    "written-style"
+   ],
+   "official": [
+    "는다고",
+    "이라고"
+   ],
+   "dictionary": [
+    "-ㄴ다고",
+    "-다고",
+    "이라고"
+   ]
+  },
+  {
+   "id": "quote-others",
+   "level": 3,
+   "form": "V-냐고, -(으)라고, -자고 하다",
+   "meaning": "to ask whether; to tell to; to suggest",
+   "outline": true,
+   "needs": [
+    "quote-statement"
+   ],
+   "confusable": [
+    "quote-statement"
+   ],
+   "dictionary": [
+    "-냐고",
+    "-으라고",
+    "-자고"
+   ]
+  },
+  {
+   "id": "quote-short",
+   "level": 3,
+   "form": "V-ㄴ/는대요, -(으)래요, -재요, N(이)래요",
+   "meaning": "they say; someone says to do; someone suggests (short, spoken)",
+   "outline": true,
+   "needs": [
+    "quote-others"
+   ],
+   "confusable": [
+    "quote-statement"
+   ],
+   "dictionary": [
+    "-ㄴ대요",
+    "-대요",
+    "-으래요",
+    "-재요"
+   ]
+  },
+  {
+   "id": "whether",
+   "level": 3,
+   "form": "V-는지, A-(으)ㄴ지 알다/모르다",
+   "meaning": "to know where, whether, how",
+   "outline": true,
+   "needs": [
+    "verb-noun-now"
+   ],
+   "confusable": [
+    "time-since"
+   ],
+   "dictionary": [
+    "-는지",
+    "-ㄴ지"
+   ]
+  },
+  {
+   "id": "soft-question",
+   "level": 3,
+   "form": "V-나요?, A-(으)ㄴ가요?",
+   "meaning": "a softer polite question",
+   "outline": true,
+   "needs": [
+    "verb-noun-now"
+   ],
+   "confusable": [
+    "right"
+   ],
+   "official": [
+    "나요"
+   ],
+   "dictionary": [
+    "-나요"
+   ]
+  },
+  {
+   "id": "you-know",
+   "level": 3,
+   "form": "V/A-잖아요",
+   "meaning": "as you know, don't you see",
+   "outline": true,
+   "needs": [
+    "past"
+   ],
+   "confusable": [
+    "because-told"
+   ],
+   "official": [
+    "잖아"
+   ],
+   "dictionary": [
+    "-잖아요"
+   ]
+  },
+  {
+   "id": "because-told",
+   "level": 3,
+   "form": "V/A-거든요",
+   "meaning": "you see, because (new to the listener)",
+   "outline": true,
+   "needs": [
+    "past"
+   ],
+   "confusable": [
+    "you-know",
+    "because"
+   ],
+   "official": [
+    "거든"
+   ],
+   "dictionary": [
+    "-거든요"
+   ]
+  },
+  {
+   "id": "if-should",
+   "level": 3,
+   "form": "V/A-거든",
+   "meaning": "if, before a request (mostly spoken or in stories)",
+   "outline": true,
+   "needs": [
+    "because-told"
+   ],
+   "confusable": [
+    "if"
+   ],
+   "official": [
+    "거든"
+   ],
+   "dictionary": [
+    "-거든"
+   ]
+  },
+  {
+   "id": "as-soon-as",
+   "level": 3,
+   "form": "V-자마자",
+   "meaning": "as soon as",
+   "outline": true,
+   "needs": [
+    "past"
+   ],
+   "confusable": [
+    "after"
+   ],
+   "official": [
+    "자마자"
+   ],
+   "dictionary": [
+    "-자마자"
+   ]
+  },
+  {
+   "id": "even-if",
+   "level": 3,
+   "form": "V/A-아도/어도",
+   "meaning": "even if, although",
+   "outline": true,
+   "needs": [
+    "past",
+    "may"
+   ],
+   "confusable": [
+    "but"
+   ],
+   "official": [
+    "어도"
+   ],
+   "dictionary": [
+    "-아도",
+    "-어도"
+   ]
+  },
+  {
+   "id": "only-if",
+   "level": 3,
+   "form": "V/A-아야/어야",
+   "meaning": "only if, only when",
+   "outline": true,
+   "needs": [
+    "must"
+   ],
+   "confusable": [
+    "if"
+   ],
+   "official": [
+    "어야"
+   ],
+   "dictionary": [
+    "-아야",
+    "-어야"
+   ]
+  },
+  {
+   "id": "really-should",
+   "level": 3,
+   "form": "V-아야겠다/어야겠다",
+   "meaning": "I really should, I'd better",
+   "outline": true,
+   "needs": [
+    "must",
+    "will-formal"
+   ],
+   "confusable": [
+    "must"
+   ],
+   "official": [
+    "어야겠"
+   ],
+   "dictionary": [
+    "-아야겠-",
+    "-어야겠-"
+   ]
+  },
+  {
+   "id": "of-course-should",
+   "level": 3,
+   "form": "V-아야지(요)/어야지(요)",
+   "meaning": "should, of course; I'm going to",
+   "outline": true,
+   "needs": [
+    "must",
+    "right"
+   ],
+   "confusable": [
+    "really-should"
+   ],
+   "official": [
+    "어야지"
+   ],
+   "dictionary": [
+    "-아야지",
+    "-어야지"
+   ]
+  },
+  {
+   "id": "wish",
+   "level": 3,
+   "form": "V/A-(으)면 좋겠다, -았/었으면 좋겠다",
+   "meaning": "I wish, I'd like it if",
+   "outline": true,
+   "needs": [
+    "if",
+    "will-formal"
+   ],
+   "confusable": [
+    "want"
+   ],
+   "official": [
+    "으면 좋겠다"
+   ],
+   "dictionary": [
+    "-으면 좋겠다"
+   ]
+  },
+  {
+   "id": "third-want",
+   "level": 3,
+   "form": "V-고 싶어 하다",
+   "meaning": "(someone else) wants to",
+   "outline": true,
+   "needs": [
+    "want"
+   ],
+   "confusable": [
+    "want"
+   ],
+   "official": [
+    "고 싶어 하다"
+   ],
+   "dictionary": [
+    "-고 싶어 하다"
+   ]
+  },
+  {
+   "id": "make-let",
+   "level": 3,
+   "form": "V-게 하다",
+   "meaning": "to make or let someone do",
+   "outline": true,
+   "needs": [
+    "manner"
+   ],
+   "confusable": [
+    "turn-out"
+   ],
+   "official": [
+    "게 하다"
+   ],
+   "dictionary": [
+    "-게 하다"
+   ]
+  },
+  {
+   "id": "passive-verbs",
+   "level": 3,
+   "form": "보이다, 들리다, 열리다, 잡히다",
+   "meaning": "to be seen, heard, opened, caught",
+   "outline": true,
+   "needs": [
+    "state-kept"
+   ]
+  },
+  {
+   "id": "causative-verbs",
+   "level": 3,
+   "form": "먹이다, 입히다, 깨우다, 알리다",
+   "meaning": "to feed, dress, wake someone, let know",
+   "outline": true,
+   "needs": [
+    "make-let"
+   ],
+   "confusable": [
+    "passive-verbs"
+   ]
+  },
+  {
+   "id": "used-to",
+   "level": 3,
+   "form": "V/A-던 N, -았던/었던 N",
+   "meaning": "that used to be or was going on; with -았/었던, that was so and is over",
+   "outline": true,
+   "needs": [
+    "verb-noun-past"
+   ],
+   "confusable": [
+    "verb-noun-past"
+   ],
+   "official": [
+    "던"
+   ],
+   "dictionary": [
+    "-던"
+   ]
+  },
+  {
+   "id": "had-done",
+   "level": 3,
+   "form": "V/A-았었/었었-",
+   "meaning": "had done, used to (and no longer)",
+   "outline": true,
+   "needs": [
+    "past"
+   ],
+   "confusable": [
+    "past"
+   ],
+   "official": [
+    "었었"
+   ],
+   "dictionary": [
+    "-았었-",
+    "-었었-"
+   ]
+  },
+  {
+   "id": "oh-casual",
+   "level": 3,
+   "form": "V-는구나, A-구나",
+   "meaning": "oh, so that is how it is (casual)",
+   "outline": true,
+   "needs": [
+    "realising",
+    "casual"
+   ],
+   "confusable": [
+    "realising"
+   ],
+   "official": [
+    "는구나"
+   ],
+   "dictionary": [
+    "-는구나",
+    "-구나"
+   ]
+  },
+  {
+   "id": "order-casual",
+   "level": 3,
+   "form": "V-아라/어라",
+   "meaning": "do it! (to children, in sayings)",
+   "outline": true,
+   "needs": [
+    "casual"
+   ],
+   "confusable": [
+    "casual"
+   ],
+   "official": [
+    "어라"
+   ],
+   "dictionary": [
+    "-아라",
+    "-어라"
+   ]
+  },
+  {
+   "id": "calling",
+   "level": 3,
+   "form": "N아/야",
+   "meaning": "calling a friend or child by name",
+   "outline": true,
+   "needs": [
+    "casual"
+   ],
+   "official": [
+    "아"
+   ],
+   "dictionary": [
+    "아",
+    "야"
+   ]
+  },
+  {
+   "id": "end-up-done",
+   "level": 3,
+   "form": "V-아/어 버리다",
+   "meaning": "to do completely; to my regret or relief",
+   "outline": true,
+   "needs": [
+    "past"
+   ],
+   "confusable": [
+    "state-kept"
+   ],
+   "official": [
+    "어 버리다"
+   ],
+   "dictionary": [
+    "-아 버리다"
+   ]
+  },
+  {
+   "id": "after-finishing",
+   "level": 3,
+   "form": "V-고 나서, V-고 나다",
+   "meaning": "after finishing",
+   "outline": true,
+   "needs": [
+    "after"
+   ],
+   "confusable": [
+    "after"
+   ],
+   "official": [
+    "고 나다"
+   ],
+   "dictionary": [
+    "-고 나다"
+   ]
+  },
+  {
+   "id": "leave-done",
+   "level": 3,
+   "form": "V-아/어 놓다",
+   "meaning": "to do and leave it that way",
+   "outline": true,
+   "needs": [
+    "state-kept"
+   ],
+   "confusable": [
+    "keep-done"
+   ],
+   "official": [
+    "어 놓다"
+   ],
+   "dictionary": [
+    "-아 놓다"
+   ]
+  },
+  {
+   "id": "keep-done",
+   "level": 3,
+   "form": "V-아/어 두다",
+   "meaning": "to do in advance, to keep for later",
+   "outline": true,
+   "needs": [
+    "leave-done"
+   ],
+   "confusable": [
+    "leave-done"
+   ],
+   "official": [
+    "어 두다"
+   ],
+   "dictionary": [
+    "-아 두다"
+   ]
+  },
+  {
+   "id": "go-on",
+   "level": 3,
+   "form": "V-아/어 가다, V-아/어 오다",
+   "meaning": "to go on doing; to have been doing until now",
+   "outline": true,
+   "needs": [
+    "state-kept"
+   ],
+   "official": [
+    "어 가다",
+    "어 오다"
+   ],
+   "dictionary": [
+    "-아 가다",
+    "-아 오다"
+   ]
+  },
+  {
+   "id": "looks-like",
+   "level": 3,
+   "form": "V-나 보다, A-(으)ㄴ가 보다",
+   "meaning": "I guess, it looks as if",
+   "outline": true,
+   "needs": [
+    "soft-question"
+   ],
+   "confusable": [
+    "seem"
+   ],
+   "official": [
+    "나 보다"
+   ],
+   "dictionary": [
+    "-나 보다"
+   ]
+  },
+  {
+   "id": "appearance",
+   "level": 3,
+   "form": "V-는 모양이다, A-(으)ㄴ 모양이다",
+   "meaning": "it appears that (from what I see)",
+   "outline": true,
+   "needs": [
+    "seem"
+   ],
+   "confusable": [
+    "looks-like"
+   ],
+   "dictionary": [
+    "-는 모양이다"
+   ]
+  },
+  {
+   "id": "look-adjective",
+   "level": 3,
+   "form": "A-아/어 보이다",
+   "meaning": "to look (young, tired)",
+   "outline": true,
+   "needs": [
+    "become"
+   ],
+   "confusable": [
+    "seem"
+   ],
+   "dictionary": [
+    "-아 보이다"
+   ]
+  },
+  {
+   "id": "because-busy",
+   "level": 3,
+   "form": "V-느라고",
+   "meaning": "because I was busy doing (with a bad result)",
+   "outline": true,
+   "needs": [
+    "because"
+   ],
+   "confusable": [
+    "because"
+   ],
+   "official": [
+    "느라고"
+   ],
+   "dictionary": [
+    "-느라고"
+   ]
+  },
+  {
+   "id": "and-other-reasons",
+   "level": 3,
+   "form": "V/A-고 해서",
+   "meaning": "partly because",
+   "outline": true,
+   "needs": [
+    "because"
+   ],
+   "confusable": [
+    "because"
+   ],
+   "official": [
+    "고 해서"
+   ],
+   "dictionary": [
+    "-고 해서"
+   ]
+  },
+  {
+   "id": "spoken-so",
+   "level": 3,
+   "form": "V/A-아/어 가지고",
+   "meaning": "so; and with that (spoken)",
+   "outline": true,
+   "needs": [
+    "because"
+   ],
+   "confusable": [
+    "because"
+   ],
+   "official": [
+    "어 가지고"
+   ],
+   "dictionary": [
+    "-아 가지고"
+   ]
+  },
+  {
+   "id": "instead-of",
+   "level": 3,
+   "form": "V-는 대신에, N 대신에",
+   "meaning": "instead of; in return for",
+   "outline": true,
+   "needs": [
+    "verb-noun-now"
+   ],
+   "official": [
+    "는 대신에"
+   ],
+   "dictionary": [
+    "-는 대신에"
+   ]
+  },
+  {
+   "id": "as-much-as",
+   "level": 3,
+   "form": "N만큼, V-는 만큼",
+   "meaning": "as much as",
+   "outline": true,
+   "needs": [
+    "than",
+    "verb-noun-now"
+   ],
+   "confusable": [
+    "like"
+   ],
+   "official": [
+    "만큼",
+    "는 만큼"
+   ],
+   "dictionary": [
+    "만큼",
+    "-는 만큼"
+   ]
+  },
+  {
+   "id": "just-as",
+   "level": 3,
+   "form": "N대로, V-는 대로",
+   "meaning": "just as; the moment that",
+   "outline": true,
+   "needs": [
+    "verb-noun-now"
+   ],
+   "confusable": [
+    "as-soon-as"
+   ],
+   "official": [
+    "대로",
+    "는 대로"
+   ],
+   "dictionary": [
+    "대로",
+    "-는 대로"
+   ]
+  },
+  {
+   "id": "know-how",
+   "level": 3,
+   "form": "V-(으)ㄹ 줄 알다/모르다",
+   "meaning": "to know how to",
+   "outline": true,
+   "needs": [
+    "can"
+   ],
+   "confusable": [
+    "can"
+   ],
+   "official": [
+    "는 줄"
+   ],
+   "dictionary": [
+    "-ㄹ 줄"
+   ]
+  },
+  {
+   "id": "thought-that",
+   "level": 3,
+   "form": "V-는 줄 알았다",
+   "meaning": "I (wrongly) thought that",
+   "outline": true,
+   "needs": [
+    "know-how"
+   ],
+   "confusable": [
+    "know-how"
+   ],
+   "official": [
+    "는 줄"
+   ],
+   "dictionary": [
+    "-는 줄"
+   ]
+  },
+  {
+   "id": "midway",
+   "level": 3,
+   "form": "V-다가",
+   "meaning": "while doing, then something else",
+   "outline": true,
+   "needs": [
+    "while"
+   ],
+   "confusable": [
+    "while"
+   ],
+   "official": [
+    "다가"
+   ],
+   "dictionary": [
+    "-다가"
+   ]
+  },
+  {
+   "id": "fetch-and",
+   "level": 3,
+   "form": "V-아다가/어다가",
+   "meaning": "to do something and take the result somewhere else (사다가, 만들어다가)",
+   "outline": true,
+   "needs": [
+    "midway"
+   ],
+   "confusable": [
+    "midway"
+   ],
+   "official": [
+    "어다가"
+   ],
+   "dictionary": [
+    "-아다가",
+    "-어다가"
+   ]
+  },
+  {
+   "id": "so-you",
+   "level": 3,
+   "form": "V/A-(으)ㄹ 테니(까)",
+   "meaning": "I'll …, so you …; it will …, so …",
+   "outline": true,
+   "needs": [
+    "reason-you-see",
+    "future"
+   ],
+   "confusable": [
+    "reason-you-see"
+   ],
+   "official": [
+    "을 테니"
+   ],
+   "dictionary": [
+    "-ㄹ 테니",
+    "-ㄹ 테니까"
+   ]
+  },
+  {
+   "id": "would-but",
+   "level": 3,
+   "form": "V/A-(으)ㄹ 텐데",
+   "meaning": "it would be …, and yet …",
+   "outline": true,
+   "needs": [
+    "background",
+    "future"
+   ],
+   "confusable": [
+    "so-you"
+   ],
+   "official": [
+    "을 텐데"
+   ],
+   "dictionary": [
+    "-ㄹ 텐데"
+   ]
+  },
+  {
+   "id": "should-have",
+   "level": 3,
+   "form": "V-(으)ㄹ걸 그랬어요; V/A-(으)ㄹ걸요",
+   "meaning": "I should have; I suppose, probably",
+   "outline": true,
+   "needs": [
+    "future"
+   ],
+   "confusable": [
+    "would-but"
+   ],
+   "official": [
+    "을걸"
+   ],
+   "dictionary": [
+    "-ㄹ걸",
+    "-ㄹ걸요"
+   ]
+  },
+  {
+   "id": "in-order-for",
+   "level": 3,
+   "form": "V-기 위해서, N을 위해서",
+   "meaning": "in order to, for",
+   "outline": true,
+   "needs": [
+    "doing-thing"
+   ],
+   "confusable": [
+    "intend"
+   ],
+   "official": [
+    "기 위해"
+   ],
+   "dictionary": [
+    "-기 위해서"
+   ]
+  },
+  {
+   "id": "so-that",
+   "level": 3,
+   "form": "V-도록",
+   "meaning": "so that; until",
+   "outline": true,
+   "needs": [
+    "manner"
+   ],
+   "confusable": [
+    "in-order-for"
+   ],
+   "official": [
+    "도록"
+   ],
+   "dictionary": [
+    "-도록"
+   ]
+  },
+  {
+   "id": "about-topic",
+   "level": 3,
+   "form": "N에 대해(서), N에 대한 N",
+   "meaning": "about",
+   "outline": true,
+   "needs": [
+    "verb-noun-past"
+   ],
+   "official": [
+    "에 대하여"
+   ]
+  },
+  {
+   "id": "depending-on",
+   "level": 3,
+   "form": "N에 따라(서), N에 따르면",
+   "meaning": "depending on; according to",
+   "outline": true,
+   "needs": [
+    "irregular-reu"
+   ],
+   "confusable": [
+    "every"
+   ],
+   "official": [
+    "에 따라"
+   ]
+  },
+  {
+   "id": "compared-with",
+   "level": 3,
+   "form": "N에 비해(서)",
+   "meaning": "compared with",
+   "outline": true,
+   "needs": [
+    "than"
+   ],
+   "confusable": [
+    "than"
+   ],
+   "official": [
+    "에 비하여"
+   ],
+   "dictionary": [
+    "에 비하여"
+   ]
+  },
+  {
+   "id": "the-more",
+   "level": 3,
+   "form": "V/A-(으)ㄹ수록",
+   "meaning": "the more … the more",
+   "outline": true,
+   "needs": [
+    "if"
+   ],
+   "dictionary": [
+    "-ㄹ수록"
+   ]
+  },
+  {
+   "id": "not-only",
+   "level": 3,
+   "form": "N뿐만 아니라, V-(으)ㄹ 뿐만 아니라",
+   "meaning": "not only … but also",
+   "outline": true,
+   "needs": [
+    "only"
+   ],
+   "confusable": [
+    "besides"
+   ],
+   "dictionary": [
+    "-ㄹ 뿐만 아니라"
+   ]
+  },
+  {
+   "id": "only-that",
+   "level": 3,
+   "form": "N뿐이다, V-(으)ㄹ 뿐이다",
+   "meaning": "it is only, nothing more than",
+   "outline": true,
+   "needs": [
+    "only"
+   ],
+   "confusable": [
+    "only"
+   ],
+   "official": [
+    "뿐"
+   ],
+   "dictionary": [
+    "뿐",
+    "-ㄹ 뿐이다"
+   ]
+  },
+  {
+   "id": "whichever",
+   "level": 3,
+   "form": "V/A-든지, N(이)든지",
+   "meaning": "whether … or; whichever",
+   "outline": true,
+   "needs": [
+    "or-verb"
+   ],
+   "confusable": [
+    "or-verb"
+   ],
+   "official": [
+    "든지"
+   ],
+   "dictionary": [
+    "-든지",
+    "이든지"
+   ]
+  },
+  {
+   "id": "on-the-way",
+   "level": 3,
+   "form": "V-는 길에",
+   "meaning": "on the way to",
+   "outline": true,
+   "needs": [
+    "verb-noun-now"
+   ],
+   "confusable": [
+    "chance-to"
+   ],
+   "dictionary": [
+    "-는 길에"
+   ]
+  },
+  {
+   "id": "chance-to",
+   "level": 3,
+   "form": "V-는 김에",
+   "meaning": "while you are at it",
+   "outline": true,
+   "needs": [
+    "verb-noun-now"
+   ],
+   "confusable": [
+    "on-the-way"
+   ],
+   "official": [
+    "는 김에"
+   ],
+   "dictionary": [
+    "-는 김에"
+   ]
+  },
+  {
+   "id": "tend-to",
+   "level": 3,
+   "form": "V-는 편이다, A-(으)ㄴ 편이다",
+   "meaning": "to be rather, to tend to",
+   "outline": true,
+   "needs": [
+    "verb-noun-now"
+   ],
+   "dictionary": [
+    "-는 편이다"
+   ]
+  },
+  {
+   "id": "worth",
+   "level": 3,
+   "form": "V-(으)ㄹ 만하다",
+   "meaning": "to be worth doing; good enough",
+   "outline": true,
+   "needs": [
+    "verb-noun-future"
+   ],
+   "dictionary": [
+    "-ㄹ 만하다"
+   ]
+  },
+  {
+   "id": "nearly",
+   "level": 3,
+   "form": "V-(으)ㄹ 뻔했다",
+   "meaning": "nearly (did)",
+   "outline": true,
+   "needs": [
+    "verb-noun-future"
+   ],
+   "dictionary": [
+    "-ㄹ 뻔하다"
+   ]
+  },
+  {
+   "id": "pretend",
+   "level": 3,
+   "form": "V-는 척하다",
+   "meaning": "to pretend",
+   "outline": true,
+   "needs": [
+    "verb-noun-now"
+   ],
+   "dictionary": [
+    "-는 척하다"
+   ]
+  },
+  {
+   "id": "polite-tag",
+   "level": 3,
+   "form": "N요, 왜요?, 저도요",
+   "meaning": "요 makes a short answer or question polite",
+   "outline": true,
+   "needs": [
+    "present"
+   ],
+   "official": [
+    "요"
+   ],
+   "dictionary": [
+    "요"
+   ]
+  },
+  {
+   "id": "to-whom-spoken",
+   "level": 3,
+   "form": "N보고, N더러",
+   "meaning": "to a person (spoken, with telling and asking)",
+   "outline": true,
+   "needs": [
+    "to-person"
+   ],
+   "confusable": [
+    "to-person"
+   ],
+   "official": [
+    "보고"
+   ],
+   "dictionary": [
+    "보고"
+   ]
+  },
+  {
+   "id": "suppose",
+   "level": 3,
+   "form": "V-ㄴ/는다면, A-다면",
+   "meaning": "if, supposing that",
+   "outline": true,
+   "needs": [
+    "if",
+    "written-style"
+   ],
+   "confusable": [
+    "if"
+   ],
+   "official": [
+    "는다면"
+   ],
+   "dictionary": [
+    "-ㄴ다면",
+    "-다면"
+   ]
+  },
+  {
+   "id": "heard-right",
+   "level": 3,
+   "form": "V-ㄴ/는다면서요?, A-다면서요?",
+   "meaning": "I heard that …, is it true?",
+   "outline": true,
+   "needs": [
+    "quote-statement"
+   ],
+   "confusable": [
+    "right"
+   ],
+   "official": [
+    "는다면서"
+   ],
+   "dictionary": [
+    "-는다면서",
+    "-다면서"
+   ]
+  },
+  {
+   "id": "saw-myself",
+   "level": 3,
+   "form": "V/A-더라고요",
+   "meaning": "I saw or found that (my own experience)",
+   "outline": true,
+   "needs": [
+    "past"
+   ],
+   "confusable": [
+    "noticing"
+   ],
+   "official": [
+    "더라"
+   ],
+   "dictionary": [
+    "-더라",
+    "-더라고요"
+   ]
+  },
+  {
+   "id": "saw-background",
+   "level": 3,
+   "form": "V/A-던데(요)",
+   "meaning": "I noticed that …, so or but …",
+   "outline": true,
+   "needs": [
+    "saw-myself",
+    "background"
+   ],
+   "confusable": [
+    "background"
+   ],
+   "official": [
+    "던데"
+   ],
+   "dictionary": [
+    "-던데",
+    "-던데요"
+   ]
+  },
+  {
+   "id": "saw-then",
+   "level": 4,
+   "form": "V/A-더니",
+   "meaning": "I saw one thing, and then another",
+   "outline": true,
+   "needs": [
+    "saw-myself"
+   ],
+   "confusable": [
+    "did-then"
+   ],
+   "official": [
+    "더니"
+   ],
+   "dictionary": [
+    "-더니"
+   ]
+  },
+  {
+   "id": "did-then",
+   "level": 4,
+   "form": "V-았더니/었더니",
+   "meaning": "when I did it, I found that",
+   "outline": true,
+   "needs": [
+    "saw-then"
+   ],
+   "confusable": [
+    "saw-then"
+   ],
+   "official": [
+    "었더니"
+   ],
+   "dictionary": [
+    "-았더니",
+    "-었더니"
+   ]
+  },
+  {
+   "id": "recalled-realising",
+   "level": 4,
+   "form": "V/A-더군요",
+   "meaning": "so it was, I noticed (formal or older)",
+   "outline": true,
+   "needs": [
+    "saw-myself"
+   ],
+   "confusable": [
+    "saw-myself"
+   ],
+   "official": [
+    "더군"
+   ],
+   "dictionary": [
+    "-더군",
+    "-더군요"
+   ]
+  },
+  {
+   "id": "unexpected-cause",
+   "level": 4,
+   "form": "V-는 바람에",
+   "meaning": "because of something sudden (bad result)",
+   "outline": true,
+   "needs": [
+    "because-busy"
+   ],
+   "confusable": [
+    "because-busy"
+   ],
+   "official": [
+    "는 바람에"
+   ],
+   "dictionary": [
+    "-는 바람에"
+   ]
+  },
+  {
+   "id": "blame",
+   "level": 4,
+   "form": "V-는 탓에, N 탓에",
+   "meaning": "because of (blaming)",
+   "outline": true,
+   "needs": [
+    "because-noun"
+   ],
+   "confusable": [
+    "unexpected-cause"
+   ],
+   "official": [
+    "는 탓에"
+   ]
+  },
+  {
+   "id": "whereas",
+   "level": 4,
+   "form": "V-는 반면에, A-(으)ㄴ 반면에",
+   "meaning": "whereas, on the other hand",
+   "outline": true,
+   "needs": [
+    "verb-noun-now"
+   ],
+   "confusable": [
+    "but"
+   ],
+   "official": [
+    "는 반면에"
+   ],
+   "dictionary": [
+    "-는 반면에"
+   ]
+  },
+  {
+   "id": "in-between",
+   "level": 4,
+   "form": "V-는 사이에",
+   "meaning": "in the short time while",
+   "outline": true,
+   "needs": [
+    "during"
+   ],
+   "confusable": [
+    "during"
+   ],
+   "official": [
+    "는 사이에"
+   ],
+   "dictionary": [
+    "-는 사이"
+   ]
+  },
+  {
+   "id": "as-long-as",
+   "level": 4,
+   "form": "V-는 한",
+   "meaning": "as long as",
+   "outline": true,
+   "needs": [
+    "verb-noun-now"
+   ],
+   "confusable": [
+    "if"
+   ],
+   "official": [
+    "는 한"
+   ],
+   "dictionary": [
+    "-는 한"
+   ]
+  },
+  {
+   "id": "as-if",
+   "level": 4,
+   "form": "V/A-듯이, V-는 듯하다",
+   "meaning": "as if, like; it seems",
+   "outline": true,
+   "needs": [
+    "like"
+   ],
+   "confusable": [
+    "seem"
+   ],
+   "official": [
+    "듯이"
+   ],
+   "dictionary": [
+    "-듯이"
+   ]
+  },
+  {
+   "id": "even-though",
+   "level": 4,
+   "form": "V/A-더라도",
+   "meaning": "even if (stronger)",
+   "outline": true,
+   "needs": [
+    "even-if"
+   ],
+   "confusable": [
+    "even-if"
+   ],
+   "official": [
+    "더라도"
+   ],
+   "dictionary": [
+    "-더라도"
+   ]
+  },
+  {
+   "id": "although-only",
+   "level": 4,
+   "form": "N(이)나마",
+   "meaning": "even though it is only",
+   "outline": true,
+   "needs": [
+    "even-if"
+   ],
+   "official": [
+    "이나마"
+   ],
+   "dictionary": [
+    "이나마"
+   ]
+  },
+  {
+   "id": "and-yet",
+   "level": 4,
+   "form": "V-고도",
+   "meaning": "and yet, even after doing",
+   "outline": true,
+   "needs": [
+    "and-verb"
+   ],
+   "confusable": [
+    "even-if"
+   ],
+   "official": [
+    "고도"
+   ],
+   "dictionary": [
+    "-고도"
+   ]
+  },
+  {
+   "id": "having-done",
+   "level": 4,
+   "form": "V-고서",
+   "meaning": "after doing, having done",
+   "outline": true,
+   "needs": [
+    "and-verb"
+   ],
+   "confusable": [
+    "after-finishing"
+   ],
+   "official": [
+    "고서"
+   ],
+   "dictionary": [
+    "-고서"
+   ]
+  },
+  {
+   "id": "in-the-end",
+   "level": 4,
+   "form": "V-고 말다",
+   "meaning": "to end up doing (regret); to do without fail",
+   "outline": true,
+   "needs": [
+    "past"
+   ],
+   "confusable": [
+    "end-up-done"
+   ],
+   "official": [
+    "고 말다"
+   ],
+   "dictionary": [
+    "-고 말다"
+   ]
+  },
+  {
+   "id": "once-done",
+   "level": 4,
+   "form": "V-고 보니, V-고 보면",
+   "meaning": "once I had done it, I saw that; once you do it, you see that",
+   "outline": true,
+   "needs": [
+    "try"
+   ],
+   "confusable": [
+    "did-then"
+   ],
+   "official": [
+    "고 보다"
+   ],
+   "dictionary": [
+    "-고 보다"
+   ]
+  },
+  {
+   "id": "keep-annoying",
+   "level": 4,
+   "form": "V-아/어 대다",
+   "meaning": "to keep on doing (annoying)",
+   "outline": true,
+   "needs": [
+    "doing-now"
+   ],
+   "official": [
+    "어 대다"
+   ],
+   "dictionary": [
+    "-아 대다"
+   ]
+  },
+  {
+   "id": "wonder-if",
+   "level": 4,
+   "form": "V-나 싶다, A-(으)ㄴ가 싶다",
+   "meaning": "I wonder if, I rather think",
+   "outline": true,
+   "needs": [
+    "looks-like"
+   ],
+   "confusable": [
+    "looks-like"
+   ],
+   "official": [
+    "나 싶다"
+   ],
+   "dictionary": [
+    "-나 싶다"
+   ]
+  },
+  {
+   "id": "perhaps-because",
+   "level": 4,
+   "form": "V/A-아서인지/어서인지",
+   "meaning": "perhaps because",
+   "outline": true,
+   "needs": [
+    "because"
+   ],
+   "confusable": [
+    "because"
+   ],
+   "official": [
+    "어서인지"
+   ],
+   "dictionary": [
+    "-아서인지"
+   ]
+  },
+  {
+   "id": "with-state",
+   "level": 4,
+   "form": "V-(으)ㄴ 채로",
+   "meaning": "with something left as it is",
+   "outline": true,
+   "needs": [
+    "verb-noun-past"
+   ],
+   "confusable": [
+    "state-kept"
+   ],
+   "dictionary": [
+    "-ㄴ 채로"
+   ]
+  },
+  {
+   "id": "bound-to",
+   "level": 4,
+   "form": "V-기 마련이다",
+   "meaning": "to be bound to, naturally",
+   "outline": true,
+   "needs": [
+    "doing-thing"
+   ],
+   "dictionary": [
+    "-기 마련이다"
+   ]
+  },
+  {
+   "id": "used-to-often",
+   "level": 4,
+   "form": "V-곤 하다",
+   "meaning": "to do from time to time, would often",
+   "outline": true,
+   "needs": [
+    "and-verb"
+   ],
+   "confusable": [
+    "used-to"
+   ],
+   "dictionary": [
+    "-곤 하다"
+   ]
+  },
+  {
+   "id": "admit-but",
+   "level": 4,
+   "form": "V/A-기는 하지만",
+   "meaning": "it is true that …, but",
+   "outline": true,
+   "needs": [
+    "doing-thing",
+    "but"
+   ],
+   "confusable": [
+    "but"
+   ],
+   "dictionary": [
+    "-기는"
+   ]
+  },
+  {
+   "id": "on-top-of",
+   "level": 4,
+   "form": "V-는 데다가, N에다가",
+   "meaning": "on top of that",
+   "outline": true,
+   "needs": [
+    "onto",
+    "verb-noun-now"
+   ],
+   "confusable": [
+    "besides"
+   ],
+   "dictionary": [
+    "-는 데다가"
+   ]
+  },
+  {
+   "id": "as-you-know",
+   "level": 4,
+   "form": "V-다시피",
+   "meaning": "as you know, as you can see; almost",
+   "outline": true,
+   "needs": [
+    "and-verb"
+   ],
+   "official": [
+    "다시피"
+   ],
+   "dictionary": [
+    "-다시피"
+   ]
+  },
+  {
+   "id": "written-but",
+   "level": 4,
+   "form": "V/A-(으)나",
+   "meaning": "but (written)",
+   "outline": true,
+   "needs": [
+    "but"
+   ],
+   "confusable": [
+    "but"
+   ],
+   "official": [
+    "으나"
+   ],
+   "dictionary": [
+    "-으나"
+   ]
+  },
+  {
+   "id": "written-and",
+   "level": 4,
+   "form": "N(이)며, V/A-(으)며",
+   "meaning": "and; while (written)",
+   "outline": true,
+   "needs": [
+    "while"
+   ],
+   "confusable": [
+    "while"
+   ],
+   "official": [
+    "이며"
+   ],
+   "dictionary": [
+    "이며"
+   ]
+  },
+  {
+   "id": "written-because",
+   "level": 4,
+   "form": "V/A-(으)므로",
+   "meaning": "because (written, formal)",
+   "outline": true,
+   "needs": [
+    "because-noun"
+   ],
+   "confusable": [
+    "because-noun"
+   ],
+   "official": [
+    "으므로"
+   ],
+   "dictionary": [
+    "-으므로"
+   ]
+  },
+  {
+   "id": "written-since",
+   "level": 4,
+   "form": "V/A-(으)니",
+   "meaning": "since, and so (written)",
+   "outline": true,
+   "needs": [
+    "reason-you-see"
+   ],
+   "confusable": [
+    "reason-you-see"
+   ],
+   "official": [
+    "으니"
+   ],
+   "dictionary": [
+    "-으니"
+   ]
+  },
+  {
+   "id": "because-formal",
+   "level": 4,
+   "form": "V-기에, N(이)기에",
+   "meaning": "because, seeing that (written)",
+   "outline": true,
+   "needs": [
+    "because-noun"
+   ],
+   "confusable": [
+    "written-because"
+   ],
+   "official": [
+    "기에"
+   ],
+   "dictionary": [
+    "-기에"
+   ]
+  },
+  {
+   "id": "in-order-formal",
+   "level": 4,
+   "form": "V-고자",
+   "meaning": "in order to (speeches, essays)",
+   "outline": true,
+   "needs": [
+    "in-order-for"
+   ],
+   "confusable": [
+    "in-order-for"
+   ],
+   "official": [
+    "고자"
+   ],
+   "dictionary": [
+    "-고자"
+   ]
+  },
+  {
+   "id": "as-a-result",
+   "level": 4,
+   "form": "V-(으)ㄴ 결과, N 결과",
+   "meaning": "as a result of",
+   "outline": true,
+   "needs": [
+    "verb-noun-past"
+   ],
+   "official": [
+    "은 결과"
+   ],
+   "dictionary": [
+    "-ㄴ 결과",
+    "-은 결과"
+   ]
+  },
+  {
+   "id": "due-to",
+   "level": 4,
+   "form": "N(으)로 인해(서)",
+   "meaning": "due to (written)",
+   "outline": true,
+   "needs": [
+    "because-noun"
+   ],
+   "confusable": [
+    "blame"
+   ],
+   "official": [
+    "으로 인하여"
+   ]
+  },
+  {
+   "id": "according-to",
+   "level": 4,
+   "form": "N에 의하면",
+   "meaning": "according to (a source)",
+   "outline": true,
+   "needs": [
+    "quote-statement"
+   ],
+   "confusable": [
+    "depending-on"
+   ],
+   "official": [
+    "에 의하면"
+   ]
+  },
+  {
+   "id": "merely",
+   "level": 4,
+   "form": "V-(으)ㄹ 따름이다",
+   "meaning": "merely, can only (formal)",
+   "outline": true,
+   "needs": [
+    "only-that"
+   ],
+   "confusable": [
+    "only-that"
+   ],
+   "official": [
+    "을 따름이다"
+   ],
+   "dictionary": [
+    "-ㄹ 따름이다"
+   ]
+  },
+  {
+   "id": "surprised-to-hear",
+   "level": 4,
+   "form": "V-ㄴ/는다니, A-다니",
+   "meaning": "to think that …!; hearing that …",
+   "outline": true,
+   "needs": [
+    "quote-statement"
+   ],
+   "official": [
+    "는다니"
+   ],
+   "dictionary": [
+    "-ㄴ다니",
+    "-다니"
+   ]
+  },
+  {
+   "id": "told-to",
+   "level": 4,
+   "form": "V-(으)라니(까)",
+   "meaning": "I am supposed to …?; I am telling you to …",
+   "outline": true,
+   "needs": [
+    "quote-others"
+   ],
+   "confusable": [
+    "surprised-to-hear"
+   ],
+   "official": [
+    "으라니"
+   ],
+   "dictionary": [
+    "-으라니"
+   ]
+  },
+  {
+   "id": "set-on",
+   "level": 4,
+   "form": "V-(으)려고 들다",
+   "meaning": "to be set on doing, to go at it",
+   "outline": true,
+   "needs": [
+    "intend"
+   ],
+   "confusable": [
+    "intend"
+   ],
+   "official": [
+    "으려고 들다"
+   ],
+   "dictionary": [
+    "-으려고 들다"
+   ]
+  },
+  {
+   "id": "cannot-even-if",
+   "level": 4,
+   "form": "V-(으)려야 (V-(으)ㄹ 수 없다)",
+   "meaning": "cannot, however much one wants to",
+   "outline": true,
+   "needs": [
+    "intend",
+    "can"
+   ],
+   "confusable": [
+    "even-though"
+   ],
+   "official": [
+    "으려야"
+   ],
+   "dictionary": [
+    "-으려야"
+   ]
+  },
+  {
+   "id": "from-source",
+   "level": 4,
+   "form": "N(으)로부터",
+   "meaning": "from (a person or source, written)",
+   "outline": true,
+   "needs": [
+    "to-person"
+   ],
+   "confusable": [
+    "from-to"
+   ],
+   "official": [
+    "으로부터"
+   ],
+   "dictionary": [
+    "으로부터"
+   ]
+  },
+  {
+   "id": "both-and",
+   "level": 4,
+   "form": "N(이)고 N(이)고",
+   "meaning": "both, all of them alike",
+   "outline": true,
+   "needs": [
+    "and-noun"
+   ],
+   "confusable": [
+    "whatever-noun"
+   ],
+   "official": [
+    "이고"
+   ],
+   "dictionary": [
+    "이고"
+   ]
+  },
+  {
+   "id": "whatever-noun",
+   "level": 4,
+   "form": "N(이)든, N(이)든가",
+   "meaning": "whether it is … or …",
+   "outline": true,
+   "needs": [
+    "whichever"
+   ],
+   "confusable": [
+    "whichever"
+   ],
+   "official": [
+    "이든",
+    "이든가"
+   ],
+   "dictionary": [
+    "이든"
+   ]
+  },
+  {
+   "id": "definition",
+   "level": 4,
+   "form": "N(이)란",
+   "meaning": "what is called …; … means",
+   "outline": true,
+   "needs": [
+    "quote-statement"
+   ],
+   "confusable": [
+    "topic"
+   ],
+   "official": [
+    "이란"
+   ],
+   "dictionary": [
+    "이란"
+   ]
+  },
+  {
+   "id": "when-it-comes",
+   "level": 4,
+   "form": "N(이)면 N",
+   "meaning": "when it comes to; with 마다, every single (밤이면 밤마다)",
+   "outline": true,
+   "needs": [
+    "if"
+   ],
+   "official": [
+    "이면"
+   ],
+   "dictionary": [
+    "이면"
+   ]
+  },
+  {
+   "id": "as-for-surely",
+   "level": 4,
+   "form": "N(이)야",
+   "meaning": "as for …, of course",
+   "outline": true,
+   "needs": [
+    "topic"
+   ],
+   "confusable": [
+    "topic"
+   ],
+   "official": [
+    "이야"
+   ],
+   "dictionary": [
+    "이야"
+   ]
+  },
+  {
+   "id": "if-only",
+   "level": 4,
+   "form": "N만 같아도",
+   "meaning": "if it were only like",
+   "outline": true,
+   "needs": [
+    "even-if"
+   ],
+   "confusable": [
+    "if-not-for"
+   ],
+   "official": [
+    "만 같아도"
+   ],
+   "dictionary": [
+    "만 같아도"
+   ]
+  },
+  {
+   "id": "if-not-for",
+   "level": 4,
+   "form": "N만 아니면",
+   "meaning": "if it were not for",
+   "outline": true,
+   "needs": [
+    "if",
+    "only"
+   ],
+   "confusable": [
+    "if-only"
+   ],
+   "official": [
+    "만 아니면"
+   ],
+   "dictionary": [
+    "만 아니면"
+   ]
+  },
+  {
+   "id": "considering",
+   "level": 4,
+   "form": "N치고(는)",
+   "meaning": "for a …, considering; every (with a negative)",
+   "outline": true,
+   "needs": [
+    "only"
+   ],
+   "official": [
+    "치고"
+   ],
+   "dictionary": [
+    "치고"
+   ]
+  },
+  {
+   "id": "far-from",
+   "level": 4,
+   "form": "N은/는커녕",
+   "meaning": "far from, let alone",
+   "outline": true,
+   "needs": [
+    "topic",
+    "also"
+   ],
+   "confusable": [
+    "nothing-but"
+   ],
+   "official": [
+    "커녕"
+   ],
+   "dictionary": [
+    "커녕",
+    "는커녕"
    ]
   }
  ],
@@ -2597,6 +5532,106 @@
     "formal",
     "honorific",
     "want"
+   ]
+  },
+  {
+   "id": "describe-people",
+   "level": 2,
+   "task": "Describe three people you know well: what each one is like, what they do, and something they are doing at the moment. Use at least three descriptions that stand before a noun.",
+   "points": [
+    "verb-noun-now",
+    "verb-noun-past",
+    "become"
+   ]
+  },
+  {
+   "id": "experience",
+   "level": 2,
+   "task": "Tell a friend about a place or a food you have tried: when, how it was, and why they should or should not try it.",
+   "points": [
+    "try",
+    "have-experience",
+    "reason-you-see"
+   ]
+  },
+  {
+   "id": "plans",
+   "level": 2,
+   "task": "Write a message of eight sentences about your plans for the next months: what is decided, what you intend, and what you are only thinking about.",
+   "points": [
+    "decide",
+    "intend",
+    "thinking-of"
+   ]
+  },
+  {
+   "id": "rules-home",
+   "level": 2,
+   "task": "Explain the rules of a place you know (a flat, a gym, a library) to a new person: what is allowed, what is not, and what they do not have to do.",
+   "points": [
+    "may",
+    "may-not",
+    "must"
+   ]
+  },
+  {
+   "id": "problem-shop",
+   "level": 2,
+   "task": "Something you bought does not work. Explain it in the shop, say what you want, and answer two questions.",
+   "points": [
+    "background",
+    "seem",
+    "will-formal"
+   ]
+  },
+  {
+   "id": "compare",
+   "level": 2,
+   "task": "Compare life in two cities in ten sentences, and say which one suits you better and why.",
+   "points": [
+    "than",
+    "or-noun",
+    "because-noun"
+   ]
+  },
+  {
+   "id": "pass-on",
+   "level": 3,
+   "task": "Listen to or read a short piece of news. Tell someone who does not know it what it says and who said it.",
+   "points": [
+    "quote-statement",
+    "quote-others",
+    "about-topic"
+   ]
+  },
+  {
+   "id": "opinion",
+   "level": 3,
+   "task": "Write 200 to 300 letters in the plain written style for or against an everyday matter, with two reasons and one example.",
+   "points": [
+    "written-style",
+    "not-only",
+    "compared-with"
+   ]
+  },
+  {
+   "id": "mishap",
+   "level": 3,
+   "task": "Tell a story about something that went wrong: what you were doing, what happened suddenly, how it ended, and what you should have done.",
+   "points": [
+    "midway",
+    "nearly",
+    "should-have"
+   ]
+  },
+  {
+   "id": "essay",
+   "level": 4,
+   "task": "Write an essay of 600 to 700 letters in the plain written style on a social question, as in TOPIK II question 54. Fifty minutes, without help.",
+   "points": [
+    "written-because",
+    "whereas",
+    "as-a-result"
    ]
   }
  ]

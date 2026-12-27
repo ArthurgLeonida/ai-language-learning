@@ -441,8 +441,6 @@ def _inflected(entry):
             forms.add(stem[:-1] + "세")                  # 계시다 -> 계세요
         if stem.endswith("하"):
             forms.add(stem[:-1] + "해")
-            if len(stem) > 1 and stem[-2] not in "아어":   # 공부 안 해요, 운동을 해요, but not 좋아하다
-                found |= {stem[:-1] + gap for gap in (" ", "을 ", "를 ", "은 ", "는 ", "도 ", "만 ")}
         for form in {stem, *forms}:
             found.add(form)
             final = _final(form[-1])
@@ -467,13 +465,33 @@ AFTER_ADDED = {4: set("다고지데단대답댔댄댑들걸냐가"), 8: set("게
 ATTACHED = {"particle", "auxiliary verb", "auxiliary adjective", "expression", "affix", "ending"}    # written onto another word
 
 
+BETWEEN = ("안 못 잘 더 다 또 좀 조금 많이 자주 매일 같이 함께 다시 혼자 빨리 정말 진짜 아주 너무 계속 항상 늘 가끔 "
+           "[가-힣]+히 [가-힣]+게").split()        # 열심히, 꾸준히, 재미있게
+ONE_OF = "시간 번 개 명 달 가지 잔 권 장 살 마리 주 해 쪽 곳 병 그릇 대 과목 학기 주일 군데 끼 줄 마디 세트 바퀴 시즌 단계 판".split()      # 한 here is the number
+ON_COUNTER = ("(?:씩|쯤|정도|이면|면|만|도|은|는|이|가|을|를|에|의|이나|나|이라도|라도|으로|로|까지|부터|째)*"
+              "(?:입니[다까]|이에요|예요|이다|이고|이지만|이라서?|이니까|이었[가-힣]*|였[가-힣]*|인데[가-힣]*)?(?![가-힣])")      # but not 한 대학생
+
+
+def _apart(stem, sentence):
+    """A 하다 verb written in two words: 공부 안 해요, 운동을 해요. The noun alone is not the verb: 공부는 재미있어요."""
+    noun = stem[:-1]
+    if not stem.endswith("하") or not noun or noun[-1] in "아어":      # not 좋아하다
+        return False
+    start = "(?<![가-힣])" if len(noun) == 1 else ""                     # 말을 해요, but not 정말 해요
+    follow = "".join(sorted(AFTER_OPEN_STEM))
+    does = (f"했|하여|[하해][{follow}]|해(?![가-힣])|합[니시]|함(?![가-힣])"
+            + "".join(f"|{syllable}(?:[{''.join(sorted(AFTER_ADDED[final]))}]|(?![가-힣]))" for syllable, final in (("한", 4), ("할", 8))))
+    does = f"(?!한 (?:{'|'.join(ONE_OF)}){ON_COUNTER})(?:{does})"                       # 공부는 한 시간이면 충분해요
+    return bool(re.search(rf"{start}{re.escape(noun)}[을를은는도만]? (?:(?:{'|'.join(BETWEEN)}) ){{0,2}}(?:{does})", sentence))
+
+
 def _holds(entry, sentence):
     """Is this word in the sentence, and not only its letters inside another word?"""
     forms, word = _inflected(entry), entry["word"].strip("-")
     verb = entry["pos"].endswith(("verb", "adjective")) and word.endswith("다")
     stem = word[:-1] if verb else word
     if len(stem) > 1 or entry["pos"] in ATTACHED:
-        return any(form in sentence for form in forms)
+        return any(form in sentence for form in forms) or verb and _apart(stem, sentence)
     listed = {form.strip() for form in entry["forms"]} | {stem}
     for form in forms:
         final = _final(form[-1])
@@ -607,9 +625,9 @@ def validate(data):
     if (data / listed["file"]).exists():
         with (data / listed["file"]).open(encoding=listed["encoding"], newline="") as stream:
             official = {_grammar_name(row[1]) for row in csv.reader(stream)
-                        if "초급" in row[2:4]}
+                        if {"초급", "중급"} & set(row[2:4])}
         covered = {_grammar_name(name) for point in path["points"] for name in point.get("official", [])}
-        found += [f"the official beginner pattern {name} is not on the path" for name in sorted(official - covered)]
+        found += [f"the official pattern {name} is not on the path" for name in sorted(official - covered)]
         found += [f"path.json names an official pattern that does not exist: {name}"
                   for name in sorted(covered - official)]
     for point in path["points"]:
@@ -617,9 +635,10 @@ def validate(data):
             if not lookup(data, name, 0):
                 found.append(f"{point['id']}: the dictionary has no entry {name}")
         for example in point.get("examples", []):
-            wrong = [label for _, label in register(example["text"]) if label in (CASUAL, PLAIN)]
+            wanted = {point["register"]} if point.get("register") else {POLITE, FORMAL}      # a lesson on casual speech says so
+            wrong = [label for _, label in register(example["text"]) if label not in {None, *wanted}]
             if wrong:
-                found.append(f"{point['id']}: {example['text']} is {wrong[0]}, not polite")
+                found.append(f"{point['id']}: {example['text']} is {wrong[0]}, not {' or '.join(sorted(wanted))}")
     for group in json.loads((HERE / "sounds.json").read_text(encoding="utf-8"))["sets"]:
         for item in group["items"]:
             if group["kind"] == "rule":

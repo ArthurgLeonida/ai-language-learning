@@ -26,7 +26,12 @@
   "TOPIK I": {
    "levels": "1-2",
    "for": "beginners",
-   "parts": "listening and reading"
+   "parts": "listening 30, reading 40",
+   "points": 200,
+   "pass": {
+    "1": 80,
+    "2": 140
+   }
   },
   "TOPIK II": {
    "levels": "3-6",
@@ -40,6 +45,7 @@
    }
   }
  },
+ "practice_tests": "When the level 1 lessons are done, take one official TOPIK I past paper: 100 minutes (listening 40, reading 60), 200 points, 80 for level 1 and 140 for level 2. From about 160 points on, or earlier when the exam date asks for it, change to TOPIK II: 180 minutes, 300 points (listening 60 minutes, writing 50, reading 70). The 160 is our own rule of thumb. All of this is for the paper test; the computer test (IBT) has other times and points. Official past papers and their audio are free on topik.go.kr (기출문제). Official criteria for marking the writing part: https://exam.topik.go.kr/nasdata/webnas/raonkeditordata/uploadId/2024/02/20240227_175504804_07236.pdf",
  "rules": [
   {
    "what": "TOPIK 5 or 6 within the first 6 months of the language program ends the language year early, and the degree must start the following semester.",
