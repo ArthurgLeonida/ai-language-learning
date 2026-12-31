@@ -81,8 +81,9 @@ On a sheet, `old` marks what was taught on an earlier day, and `read` is what th
 | `example_from` | `dictionary` if copied from it, else `lesson` |
 | `note` | One short remark: a particle, an irregular form, a politeness limit |
 | `extra` | `["listening"]` or `["typing"]`, only when needed |
+| `slang` | `true` for slang the learner asked for. The card goes into the deck *My words::Slang*. Give `source` too if the dictionary has this sense. Without it the card says "Slang, not in the dictionary." |
 
-The tool refuses a card if the word is missing from the example, if the spelling or the sense is unknown, or if there is romanization where the pack forbids it.
+The tool refuses a card if the word is missing from the example, if the spelling or the sense is unknown (slang may be unknown), or if there is romanization where the pack forbids it.
 
 ## What the tools keep
 

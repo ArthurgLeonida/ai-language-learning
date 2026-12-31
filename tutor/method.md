@@ -100,6 +100,7 @@ Anki is the only scheduler. One word gives one card, from the language to the me
 - Related words cause mix-ups (colours, days, opposites). Wait until the first one is firm before adding the second.
 - An extra *listening* card is for words that keep sounding like another. After the first weeks, an extra *typing* card is for words the learner must produce or keeps misspelling. Until then such a word goes on a sheet.
 - A word that fails six times needs help, not more reviews. Give it a new sentence, a picture or a contrast.
+- Slang gets a card only when the learner asks for that word, for example after hearing it from a friend. Try the dictionary first. If it is not there, check the meaning on the web and say how sure you are of the meaning, the sound and the example. Put in `note` with whom it is fine. Then add it with `"slang": true`. It counts as a new word of the day.
 - Grammar does not go into Anki. It returns in recall and tasks.
 
 ### The daily number

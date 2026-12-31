@@ -11,7 +11,8 @@ depends on it.
     python tools/anki.py core [--count 100] [--known <word> ...]
                                                   queue the next block of core words; --known names those the learner
                                                   knew before the lesson, which get a card and do not count as taught
-    python tools/anki.py add --values             queue words from a lesson: {"cards": [{...}]}
+    python tools/anki.py add --values             queue words from a lesson: {"cards": [{...}]}. "slang": true is for slang
+                                                  the learner asked for; it gets a deck of its own and needs no dictionary
     python tools/anki.py list [--all]             show what is waiting
     python tools/anki.py drop <key>               take a waiting card out again
     python tools/anki.py push [--limit N] [--silent]
@@ -55,6 +56,8 @@ FIELDS = ("Key", "Word", "Meaning", "Context", "Example", "ExampleMeaning", "Not
           "Pronunciation", "Audio", "ExampleAudio", "Listening", "Typing", "Lang", "Source")
 PRESET = "Language tutor: {name}"
 MINE, CORE = "1 My words", "2 Core words"   # Anki takes new cards deck by deck, so your own words come first
+SLANG = f"{MINE}::Slang"                    # inside your own words, because behind the core words its turn would never come
+SLANG_NOTE = "Slang, not in the dictionary."
 
 NEW_PER_DAY = plan.PACE      # words arrive here untaught, so this number decides how many
 NEW_PER_DAY_TAUGHT = 10      # in the first weeks the lesson decides, and Anki must not hold back what was taught
@@ -66,7 +69,7 @@ EXTRA_FREE = 6           # the first few are allowed before the share means anyt
 HOLDING_DAYS = 4         # "known" for graded texts
 MATURE_DAYS = 21
 CARD_KEYS = ("word", "meaning", "context", "example", "example_meaning", "example_from", "note", "pronunciation",
-             "source", "extra")
+             "source", "extra", "slang")
 
 CSS = """.card { font-family: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; font-size: 22px;
   text-align: center; color: #1f2328; background: #fff; line-height: 1.5; }
@@ -176,6 +179,8 @@ def card_problems(card, pack, queue):
         found.append("the example is too long for a card; keep it under 90 characters")
     if set(card.get("extra", [])) - {"listening", "typing"}:
         found.append('"extra" may contain only listening and typing')
+    if card.get("slang") not in (None, True):
+        found.append('"slang" is true, or it is left out')
     twin = next((c for c in queue["cards"] if c["word"] == word and c["key"] != card["key"]), None)
     if twin and not card.get("context"):
         found.append(f"another card ({twin['key']}) has the same spelling, so this one needs a \"context\" phrase")
@@ -254,7 +259,12 @@ def usual_pace(lang, queue):
 
 def deck_names(pack):
     base = pack.info["deck"]
-    return [base, f"{base}::{MINE}", f"{base}::{CORE}"]
+    return [base, f"{base}::{MINE}", f"{base}::{SLANG}", f"{base}::{CORE}"]
+
+
+def deck_for(card, pack):
+    inside = CORE if card["from"] == "core" else SLANG if card.get("slang") else MINE
+    return f"{pack.info['deck']}::{inside}"
 
 
 def only_deck(name):
@@ -263,7 +273,7 @@ def only_deck(name):
 
 
 def own_cards(pack):
-    """A search for this tool's cards, in the three decks it made and nowhere else."""
+    """A search for this tool's cards, in the decks it made and nowhere else."""
     return f'"note:{MODEL}" (' + " OR ".join(f"({only_deck(name)})" for name in deck_names(pack)) + ")"
 
 
@@ -271,12 +281,14 @@ def check_decks(pack, queue):
     """Refuse to write into a deck that only has the same name as one of ours. Its number tells them apart."""
     now, known = anki("deckNamesAndIds"), queue.get("decks", {})
     for name in deck_names(pack):
+        if name not in now and name not in known and name.endswith(SLANG):
+            continue        # a setup from before slang had a deck; every other card can still go out
         if name not in now:
             store.fail(f"the deck {name} is not in Anki any more. Nothing was changed. Run setup, which makes it again")
         if known.get(name) != now[name] if known else not is_own_group(anki("getDeckConfig", deck=name), pack):
             store.fail(f"the deck {name} is not the one this tool made, so nothing was changed. If it is the learner's own, "
                        "they can rename it in Anki. Then run setup")
-    queue["decks"] = {**known, **{name: now[name] for name in deck_names(pack)}}
+    queue["decks"] = {**known, **{name: now[name] for name in deck_names(pack) if name in now}}
 
 
 def is_foreign(name, pack, queue, ids):
@@ -347,7 +359,7 @@ def own_settings(pack):
 
 
 def moved_away(pack, note_id=None):
-    """Notes of this tool with a card outside the three decks it made. They are the learner's now."""
+    """Notes of this tool with a card outside the decks it made. They are the learner's now."""
     # One known note is looked for by its number alone: the learner may have given it another type as well.
     elsewhere = " ".join(f"-({only_deck(name)})" for name in deck_names(pack))
     return set(anki("findNotes", query=(f"nid:{note_id} " if note_id else f'"note:{MODEL}" ') + elsewhere))
@@ -380,10 +392,11 @@ def fields(card, pack, audio="", example_audio=""):
     def safe(value):
         return html.escape(value or "", quote=False).replace("\n", "<br>")
     spoken = card.get("pronunciation", "")
+    unlisted = SLANG_NOTE if card.get("slang") and not card.get("source") else ""
     return {
         "Key": card["key"], "Word": safe(card["word"]), "Meaning": safe(card["meaning"]),
         "Context": safe(card.get("context")), "Example": safe(card.get("example")),
-        "ExampleMeaning": safe(card.get("example_meaning")), "Note": safe(card.get("note")),
+        "ExampleMeaning": safe(card.get("example_meaning")), "Note": safe(f"{unlisted} {card.get('note') or ''}".strip()),
         "Pronunciation": safe(spoken if spoken != card["word"] else ""),
         "Audio": audio, "ExampleAudio": example_audio,
         "Listening": "y" if "listening" in card.get("extra", []) and audio else "",
@@ -699,6 +712,10 @@ def cmd_push(args, pack):
                 if found:
                     refused.append(f"{card['word']}: {'; '.join(found)}")
                     continue
+                deck = deck_for(card, pack)
+                if deck not in queue["decks"]:
+                    refused.append(f"{card['word']}: the deck {deck} was not made yet. Run setup once, then push again")
+                    continue
                 try:
                     present = note_with_key(card["key"])
                     if present:
@@ -709,11 +726,11 @@ def cmd_push(args, pack):
                         late += 1
                         continue
                     audio, example_audio = (store_sound(sound[part]) if sound[part] else "" for part in ("word", "example"))
-                    deck = f"{pack.info['deck']}::{CORE if card['from'] == 'core' else MINE}"
                     card["note_id"] = anki("addNote", note={
                         "deckName": deck, "modelName": MODEL, "fields": fields(card, pack, audio, example_audio),
                         "options": {"allowDuplicate": False, "duplicateScope": "collection"},
-                        "tags": ["tutor", f"tutor::{pack.lang}", f"tutor::{card['from']}"]})
+                        "tags": ["tutor", f"tutor::{pack.lang}", f"tutor::{card['from']}",
+                                 *(["tutor::slang"] if card.get("slang") else [])]})
                 except AnkiError as error:
                     refused.append(f"{card['word']}: Anki said {error}")
                     continue

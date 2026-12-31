@@ -74,7 +74,7 @@ Every function is optional. The tools use what is there:
 | `fetch(data, refresh)` | Downloads into `data/<code>/` |
 | `lookup(data, word)` | Senses with id, meaning, pronunciation and examples |
 | `lookup_form(data, form)` | The dictionary form behind an inflected one |
-| `check_card(card, data)` | A list of problems. An empty list means the card is fine |
+| `check_card(card, data)` | A list of problems. An empty list means the card is fine. A card with `"slang": true` and no `source` is no problem by itself, but everything else about it is still checked |
 | `core_cards(data)` | The first words as finished cards |
 | `recording_url(data, source)`, `recording_source(data, word)` | Recordings of words |
 | `validate(data)` | Extra checks of the pack against its sources |

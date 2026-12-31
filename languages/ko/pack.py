@@ -513,6 +513,11 @@ def _holds(entry, sentence):
 def check_card(card, data):
     """Problems that make a card unsafe to learn from. An empty list means it may go out."""
     entry = sense(data, card.get("source"), examples=10 ** 6)
+    unlisted = card.get("slang") is True and not card.get("source")
+    if unlisted:
+        # The dictionary rarely has slang, so nothing vouches for the meaning. The form of the card is still checked.
+        entry = {"word": card["word"], "pos": "verb" if card["word"].endswith("다") else "noun", "origin": "",
+                 "forms": [], "examples": [], "phrases": []}
     if not entry:
         return [f"no dictionary sense {card.get('source')!r}; look the word up again"]
     problems = []
@@ -529,7 +534,7 @@ def check_card(card, data):
     if example:
         if not _holds(entry, example):
             problems.append(f"the example does not contain {entry['word']}")
-        known = "\n".join(entry["examples"] + entry["phrases"] + dialogue(data, card["source"]))
+        known = "\n".join(entry["examples"] + entry["phrases"] + ([] if unlisted else dialogue(data, card["source"])))
         if card.get("example_from") == "dictionary":
             if example not in known:
                 problems.append("the example is marked as the dictionary's but is not in it word for word")

@@ -701,6 +701,36 @@ class AnkiTests(unittest.TestCase):
         self.add(card("banco", source="b", context="banco del parque"))
         self.assertEqual(len(self.queue()), 2)
 
+    def test_slang_gets_its_own_deck_and_says_that_no_dictionary_has_it(self):
+        self.run_tool("setup")
+        self.add(card("uno"), card("guay", slang=True, note="Only with friends."), card("mola", slang=True, source="src"))
+        self.assertIn("Sent 3 cards", self.run_tool("push"))
+        plain, slang, listed = (self.fake.notes[number] for number in (100, 101, 102))
+        self.assertEqual([note["deckName"] for note in (plain, slang, listed)],
+                         ["Languages::Testish::1 My words"] + ["Languages::Testish::1 My words::Slang"] * 2)
+        self.assertEqual(slang["fields"]["Note"], "Slang, not in the dictionary. Only with friends.")
+        self.assertEqual(listed["fields"]["Note"], "")
+        self.assertEqual(["tutor::slang" in note["tags"] for note in (plain, slang, listed)], [False, True, True])
+        self.assertIn("1 card(s) were refused", self.add(card("chulo", slang="yes"), ok=False))
+
+    def test_a_setup_from_before_slang_had_a_deck_still_sends_everything_else(self):
+        self.run_tool("setup")
+        deck = "Languages::Testish::1 My words::Slang"
+        path = self.root / "learner/xx/cards.json"
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        del saved["decks"][deck], self.fake.decks[deck]
+        path.write_text(json.dumps(saved), encoding="utf-8")
+        self.add(card("uno"), card("guay", slang=True))
+        out = self.run_tool("push")
+        self.assertIn("Sent 1 cards. 1 still waiting", out)
+        self.assertIn("Run setup once", out)
+        self.fake.replace(deck)                                         # the learner made one with this very name
+        self.assertIn("is not the one this tool made", self.run_tool("push", ok=False))
+        del self.fake.decks[deck]
+        self.run_tool("setup")
+        self.assertIn("Sent 1 cards. 0 still waiting", self.run_tool("push"))
+        self.assertEqual(self.fake.decks[deck], self.fake.decks["Languages::Testish"])      # the same settings group
+
     def test_a_lesson_adds_few_words_and_few_extra_cards(self):
         self.assertIn("at most 5", self.add(*[card(f"w{i}") for i in range(6)], ok=False))
         self.add(*[card(f"palabra{c}", extra=["listening", "typing"]) for c in "abc"])

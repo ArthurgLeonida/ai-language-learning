@@ -230,6 +230,18 @@ class KoreanDictionary(unittest.TestCase):
         self.assertTrue(problems(word="마시다"))
         self.assertTrue(problems(example="안녕하세요. 밥 먹었어?", example_meaning="Hello. Did you eat?"))
 
+    def test_slang_needs_no_dictionary_and_keeps_every_other_check(self):
+        def problems(**card):
+            return self.ko.check_card({"word": "꿀잼", "meaning": "great fun (slang)", "slang": True, **card}, DATA)
+        self.assertEqual(problems(example="이 드라마 꿀잼이에요.", example_meaning="This drama is great fun."), [])
+        self.assertEqual(problems(word="쩔다", example="이 노래 쩔어요.", example_meaning="This song is amazing."), [])
+        self.assertTrue(problems(slang=False))
+        self.assertTrue(problems(source="krdict:1:1"))                      # a source that is given has to be right
+        self.assertTrue(problems(meaning="kkuljaem"))
+        self.assertTrue(problems(example="이 드라마 좋아요.", example_meaning="This drama is good."))
+        self.assertTrue(problems(example="안녕하세요. 이거 꿀잼이야.", example_meaning="Hello. This is great fun."))
+        self.assertTrue(problems(example="이 드라마 꿀잼이에요.", example_meaning="x", example_from="dictionary"))
+
 
 if __name__ == "__main__":
     unittest.main()
